@@ -938,15 +938,13 @@ class AdminDashboardPage {
         if (!confirmed) return;
 
         try {
-            const payload = {
-                _method: "DELETE",
-                ids: [messageId],
-            };
+            const params = new URLSearchParams({ id: String(messageId) });
             if (targetEmailId) {
-                payload.email_id = targetEmailId;
+                params.set("email_id", String(targetEmailId));
             }
-
-            const { ok, data } = await this.core.postJson("/api/admin/messages.php", payload);
+            const { ok, data } = await this.core.fetchJson(`/api/admin/messages.php?${params.toString()}`, {
+                method: "DELETE",
+            });
 
             if (!ok) {
                 this.core.showToast(data?.error || "Không thể xóa tin nhắn", "error");
@@ -983,10 +981,12 @@ class AdminDashboardPage {
         if (!confirmed) return;
 
         try {
-            const { ok, data } = await this.core.postJson("/api/admin/messages.php", {
-                _method: "DELETE",
-                email_id: targetEmailId,
-                delete_all: true,
+            const params = new URLSearchParams({
+                email_id: String(targetEmailId),
+                delete_all: "1",
+            });
+            const { ok, data } = await this.core.fetchJson(`/api/admin/messages.php?${params.toString()}`, {
+                method: "DELETE",
             });
 
             if (!ok) {
