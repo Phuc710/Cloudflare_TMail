@@ -129,12 +129,24 @@ final class MessageController
             $ids[] = $singleId;
         }
         $deleteAll = $request->bool('delete_all', false);
-
-        // Admin deletion by email_id
         $emailId = $request->int('email_id');
-        if ($context->isAdmin() && $emailId > 0) {
-            $deleted = $this->messageService->deleteMessages($emailId, $ids, $deleteAll);
-            return Response::success(['deleted' => $deleted]);
+
+        // Admin deletion: can delete by email_id, by ids, or both
+        if ($context->isAdmin()) {
+            if ($deleteAll) {
+                if ($emailId <= 0) {
+                    throw ApiException::badRequest('Vui lòng cung cấp email_id để xóa toàn bộ tin nhắn');
+                }
+                $deleted = $this->messageService->deleteMessages($emailId, [], true);
+                return Response::success(['deleted' => $deleted]);
+            }
+
+            if (!empty($ids)) {
+                $deleted = $this->messageService->deleteMessages($emailId, $ids, false);
+                return Response::success(['deleted' => $deleted]);
+            }
+
+            throw ApiException::badRequest('Vui lòng cung cấp id hoặc ids tin nhắn cần xóa');
         }
 
         // External API / User deletion requires email address for ownership

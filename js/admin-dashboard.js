@@ -13,6 +13,7 @@ class AdminDashboardPage {
         this.pollTimer = null;
         this.currentMessageEmailId = 0;
         this.currentMessageEmail = "";
+        this.currentViewingMessageId = 0;
         this.searchDebounceTimer = null;
         this.retentionStatsCache = null;
         this.cleanDaysDebounceTimer = null;
@@ -135,6 +136,19 @@ class AdminDashboardPage {
         emailsTableBody?.addEventListener("change", (event) => this.handleTableChange(event));
         messagesModalBody?.addEventListener("click", (event) => this.handleMessagesClick(event));
         document.getElementById("checkerResults")?.addEventListener("click", (event) => this.handleTableClick(event));
+
+        // Message actions
+        const deleteAllMessagesBtn = document.getElementById("deleteAllMessagesBtn");
+        deleteAllMessagesBtn?.addEventListener("click", () => {
+            this.deleteAllMessages(this.currentMessageEmailId);
+        });
+
+        const viewMessageDeleteBtn = document.getElementById("viewMessageDeleteBtn");
+        viewMessageDeleteBtn?.addEventListener("click", () => {
+            if (this.currentViewingMessageId) {
+                this.deleteMessage(this.currentViewingMessageId, this.currentMessageEmailId);
+            }
+        });
 
         window.addEventListener("beforeunload", () => this.stopPolling());
         document.addEventListener("visibilitychange", () => {
@@ -836,6 +850,11 @@ class AdminDashboardPage {
             }
 
             const messages = Array.isArray(data.messages) ? data.messages : [];
+            const deleteAllBtn = document.getElementById("deleteAllMessagesBtn");
+            if (deleteAllBtn) {
+                deleteAllBtn.classList.toggle("hidden", messages.length === 0);
+            }
+
             if (!messages.length) {
                 modalBody.innerHTML = `<div class="empty-state-sm">Email này chưa có tin nhắn nào</div>`;
                 return;
@@ -879,6 +898,7 @@ class AdminDashboardPage {
 
     async viewMessage(messageId) {
         if (!messageId) return;
+        this.currentViewingMessageId = messageId;
 
         try {
             const { ok, data } = await this.core.fetchJson(`/api/admin/messages.php?id=${messageId}`);
@@ -905,7 +925,9 @@ class AdminDashboardPage {
     }
 
     async deleteMessage(messageId, emailId) {
-        if (!messageId || !emailId) return;
+        if (!messageId) return;
+        const targetEmailId = emailId || this.currentMessageEmailId;
+
         const confirmed = await this.core.confirmAction({
             title: "Xác nhận xóa tin nhắn",
             text: "Bạn có chắc muốn xóa tin nhắn này?",
@@ -916,10 +938,15 @@ class AdminDashboardPage {
         if (!confirmed) return;
 
         try {
-            const { ok, data } = await this.core.postJson("/api/admin/messages.php", {
+            const payload = {
                 _method: "DELETE",
                 ids: [messageId],
-            });
+            };
+            if (targetEmailId) {
+                payload.email_id = targetEmailId;
+            }
+
+            const { ok, data } = await this.core.postJson("/api/admin/messages.php", payload);
 
             if (!ok) {
                 this.core.showToast(data?.error || "Không thể xóa tin nhắn", "error");
@@ -927,7 +954,53 @@ class AdminDashboardPage {
             }
 
             this.core.showToast("Đã xóa tin nhắn", "success");
-            await Promise.all([this.viewMessages(emailId, this.currentMessageEmail), this.reloadData()]);
+
+            if (this.currentViewingMessageId === messageId) {
+                this.core.closeModal("viewMessageModal");
+                this.currentViewingMessageId = 0;
+            }
+
+            if (targetEmailId) {
+                await this.viewMessages(targetEmailId, this.currentMessageEmail);
+            }
+            await this.reloadData();
+        } catch (error) {
+            this.core.showToast("Lỗi kết nối máy chủ", "error");
+        }
+    }
+
+    async deleteAllMessages(emailId) {
+        const targetEmailId = emailId || this.currentMessageEmailId;
+        if (!targetEmailId) return;
+
+        const confirmed = await this.core.confirmAction({
+            title: "Xác nhận xóa TẤT CẢ tin nhắn?",
+            text: `Toàn bộ tin nhắn của email ${this.currentMessageEmail || ""} sẽ bị xóa vĩnh viễn! Bạn có chắc không?`,
+            confirmButtonText: "Xóa tất cả",
+            cancelButtonText: "Hủy",
+            icon: "warning",
+        });
+        if (!confirmed) return;
+
+        try {
+            const { ok, data } = await this.core.postJson("/api/admin/messages.php", {
+                _method: "DELETE",
+                email_id: targetEmailId,
+                delete_all: true,
+            });
+
+            if (!ok) {
+                this.core.showToast(data?.error || "Không thể xóa tin nhắn", "error");
+                return;
+            }
+
+            this.core.showToast("Đã xóa tất cả tin nhắn", "success");
+            this.core.closeModal("viewMessageModal");
+            this.currentViewingMessageId = 0;
+            await Promise.all([
+                this.viewMessages(targetEmailId, this.currentMessageEmail),
+                this.reloadData(),
+            ]);
         } catch (error) {
             this.core.showToast("Lỗi kết nối máy chủ", "error");
         }

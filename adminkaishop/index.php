@@ -321,12 +321,21 @@ AdminLayout::begin('Quản lý email', 'emails', (string) ($admin['username'] ??
     <div class="modal-content modal-lg">
         <div class="modal-header">
             <h2 id="messagesModalTitle">Danh sách tin nhắn</h2>
-            <button class="btn-close" type="button" data-modal-close="messagesModal">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <line x1="18" y1="6" x2="6" y2="18"></line>
-                    <line x1="6" y1="6" x2="18" y2="18"></line>
-                </svg>
-            </button>
+            <div style="display: flex; align-items: center; gap: 8px;">
+                <button id="deleteAllMessagesBtn" class="btn danger btn-sm hidden" type="button" title="Xóa tất cả tin nhắn của email này" style="display: inline-flex; align-items: center; gap: 4px; padding: 6px 12px; font-size: 13px;">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="3 6 5 6 21 6"></polyline>
+                        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                    </svg>
+                    <span>Xóa tất cả</span>
+                </button>
+                <button class="btn-close" type="button" data-modal-close="messagesModal">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
         </div>
         <div class="modal-body" id="messagesModalBody"></div>
     </div>
@@ -340,12 +349,21 @@ AdminLayout::begin('Quản lý email', 'emails', (string) ($admin['username'] ??
                 <h2 id="viewMessageSubject"></h2>
                 <p id="viewMessageFrom"></p>
             </div>
-            <button class="btn-close" type="button" data-modal-close="viewMessageModal">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <line x1="18" y1="6" x2="6" y2="18"></line>
-                    <line x1="6" y1="6" x2="18" y2="18"></line>
-                </svg>
-            </button>
+            <div style="display: flex; align-items: center; gap: 8px;">
+                <button id="viewMessageDeleteBtn" class="btn danger btn-sm" type="button" title="Xóa tin nhắn này" style="display: inline-flex; align-items: center; gap: 4px; padding: 6px 12px; font-size: 13px;">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="3 6 5 6 21 6"></polyline>
+                        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                    </svg>
+                    <span>Xóa thư</span>
+                </button>
+                <button class="btn-close" type="button" data-modal-close="viewMessageModal">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
         </div>
         <div class="modal-body email-body" id="viewMessageBody"></div>
     </div>
