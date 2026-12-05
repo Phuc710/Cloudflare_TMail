@@ -11,6 +11,7 @@ import { toast, localizeError } from "../../core/toast.js";
 import { KaiMailTwofaController } from "../twofa/twofa.controller.js";
 import { KaiMailQrController } from "../qr/qr.controller.js";
 import { KaiMailModalsController } from "../modals/modals.controller.js";
+import { KaiMailAdsController } from "../ads/ads.controller.js";
 
 export class KaiMailUserPage {
     constructor() {
@@ -33,6 +34,10 @@ export class KaiMailUserPage {
             baseUrl: this.baseUrl
         });
 
+        this.adsController = new KaiMailAdsController({
+            baseUrl: this.baseUrl
+        });
+
         this.modals = new KaiMailModalsController({
             api: this.api,
             config: this.config,
@@ -44,7 +49,6 @@ export class KaiMailUserPage {
                 localStorage.setItem(this.storageKey, newEmail);
                 this.updateUrl(newEmail);
                 await this.openInbox(newEmail, true);
-                this.toast("Tạo mới email thành công", "success");
             },
             onDomainActivated: async (domainName, newEmail) => {
                 this.emailInput.value = newEmail;
@@ -52,7 +56,6 @@ export class KaiMailUserPage {
                 localStorage.setItem(this.storageKey, newEmail);
                 this.updateUrl(newEmail);
                 await this.openInbox(newEmail, false);
-                this.toast(`Tên miền @${domainName} đã được kích hoạt thành công!`, "success");
             }
         });
 
@@ -191,9 +194,10 @@ export class KaiMailUserPage {
             if (this.originalTitle) document.title = this.originalTitle;
         });
 
-        // 1. Initialize 2FA & QR Controllers
+        // 1. Initialize 2FA, QR & Ads Controllers
         this.twofaController.init();
         this.qrController.init();
+        this.adsController.init();
 
         // 2. Determine Initial Mode (URL > Router > Config > Default 'mail')
         const path = window.location.pathname.replace(/\/+$/, "");
@@ -332,7 +336,7 @@ export class KaiMailUserPage {
         try {
             const { ok, status, data } = await this.api.fetchMessages(email, limit);
             if (!ok) {
-                const errMsg = data?.error || `Không thể tải hộp thư (HTTP ${status || 0})`;
+                const errMsg = data?.message || data?.error || `Không thể tải hộp thư (HTTP ${status || 0})`;
                 if (status === 404) {
                     localStorage.removeItem(this.storageKey);
                     this.stopPolling();
@@ -356,9 +360,6 @@ export class KaiMailUserPage {
             this.renderMessages(messages, true);
             this.setUnread(this.state.unread);
 
-            if (manual) {
-                this.toast("Đã làm mới hộp thư", "success");
-            }
             return true;
         } catch (error) {
             this.toast(error?.message || "Không thể tải hộp thư", "error");
@@ -478,7 +479,7 @@ export class KaiMailUserPage {
         try {
             const { ok, data } = await this.api.fetchMessageById(id, this.state.currentEmail);
             if (!ok || !data) {
-                throw new Error(data?.error || "Không thể mở email");
+                throw new Error(data?.message || data?.error || "Không thể mở email");
             }
 
             const sender = this.getDisplayName(data);
@@ -565,10 +566,8 @@ export class KaiMailUserPage {
 
     async copyOtp(code) {
         if (!code) return;
-        const msg = `Đã copy thành công mã: ${code}`;
         try {
             await navigator.clipboard.writeText(code);
-            this.toast(msg, "success");
         } catch (err) {
             const input = document.createElement("input");
             input.value = code;
@@ -576,7 +575,6 @@ export class KaiMailUserPage {
             input.select();
             document.execCommand("copy");
             document.body.removeChild(input);
-            this.toast(msg, "success");
         }
     }
 
@@ -727,8 +725,6 @@ export class KaiMailUserPage {
                 if (checkIcon) checkIcon.classList.add("hidden");
             }, 1400);
         }
-
-        this.toast("Sao chép thành công", "success");
     }
 
     setAddressLoading(loading) {
@@ -817,9 +813,6 @@ export class KaiMailUserPage {
 
             await this.openInbox(newEmail, true);
 
-            if (!isInitial) {
-                this.toast("Tạo mới thành công", "success");
-            }
             return true;
         } catch (err) {
             this.toast(err?.message || "Lỗi khi tạo email ngẫu nhiên", "error");
@@ -905,8 +898,6 @@ export class KaiMailUserPage {
                 localStorage.removeItem(this.storageKey);
                 this.resetToEmptyMailbox();
             }
-
-            this.toast("Đã xóa email thành công", "success");
         } catch (err) {
             this.toast(err?.message || "Lỗi khi xóa email", "error");
         } finally {
@@ -1355,6 +1346,17 @@ export class KaiMailUserPage {
     switchMode(mode, pushRoute = true) {
         this.state.currentMode = mode;
         localStorage.setItem("kaimail_mode", mode);
+        const stageGrid = document.getElementById("userStageGrid");
+        if (stageGrid) {
+            stageGrid.classList.toggle("is-docs", mode === "docs");
+        }
+        const marqueeWrap = document.getElementById("headerMarqueeWrap");
+        if (marqueeWrap) {
+            marqueeWrap.classList.toggle("hidden", mode === "docs");
+        }
+        if (this.adsController) {
+            this.adsController.setMode(mode);
+        }
 
         if (this.modeTabs) {
             this.modeTabs.forEach(tab => {
@@ -1366,7 +1368,7 @@ export class KaiMailUserPage {
         }
 
         if (mode === "mail") {
-            document.title = "Dịch vụ Temp Mail Free | KaiHub";
+            document.title = "Free Temp Mail - Email Tạm Thời Miễn Phí Nhận OTP Tức Thì | KaiMail";
             this.originalTitle = document.title;
             if (this.userMain) this.userMain.classList.remove("hidden");
             if (this.mailModeContent) this.mailModeContent.classList.remove("hidden");
@@ -1393,7 +1395,7 @@ export class KaiMailUserPage {
                 this.router.navigate("mail", this.state.currentEmail || "");
             }
         } else if (mode === "twofa") {
-            document.title = "Trình Xác Thực 2FA (TOTP) Online Miễn Phí | KaiMail";
+            document.title = "Trình Xác Thực 2FA Online Miễn Phí (TOTP) | KaiMail";
             this.originalTitle = document.title;
             if (this.userMain) this.userMain.classList.remove("hidden");
             if (this.mailModeContent) this.mailModeContent.classList.add("hidden");
@@ -1407,7 +1409,7 @@ export class KaiMailUserPage {
                 this.router.navigate("twofa");
             }
         } else if (mode === "qr") {
-            document.title = "Tạo Mã QR Code Online Miễn Phí | KaiMail";
+            document.title = "Tạo Mã QR Code Online Miễn Phí - Nhanh & Sắc Nét | KaiMail";
             this.originalTitle = document.title;
             if (this.userMain) this.userMain.classList.remove("hidden");
             if (this.mailModeContent) this.mailModeContent.classList.add("hidden");
@@ -1421,7 +1423,7 @@ export class KaiMailUserPage {
                 this.router.navigate("qr");
             }
         } else if (mode === "docs") {
-            document.title = "Tài Liệu Tích Hợp API - KaiMail | Temp Mail Service";
+            document.title = "Tài Liệu Free Temp Mail API cho Lập Trình Viên | KaiMail";
             this.originalTitle = document.title;
             if (this.userMain) this.userMain.classList.add("hidden");
             if (this.mailModeContent) this.mailModeContent.classList.add("hidden");

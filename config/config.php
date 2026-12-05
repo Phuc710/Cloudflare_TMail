@@ -14,6 +14,9 @@ if (!is_string($environment) || $environment === '') {
 define('ENVIRONMENT', $environment);
 define('IS_PRODUCTION', ENVIRONMENT === 'production');
 
+$apiTrustProxyHeaders = (bool) env('API_TRUST_PROXY_HEADERS', false);
+define('API_TRUST_PROXY_HEADERS', $apiTrustProxyHeaders);
+
 $configuredBaseUrl = (string) env('APP_BASE_URL', 'http://localhost/kaiMail');
 $requestHost = '';
 $requestScheme = 'http';
@@ -22,7 +25,13 @@ if (PHP_SAPI !== 'cli') {
     $requestHost = (string) ($_SERVER['HTTP_HOST'] ?? '');
     $https = $_SERVER['HTTPS'] ?? '';
     $serverPort = (string) ($_SERVER['SERVER_PORT'] ?? '');
-    $requestScheme = (!empty($https) && strtolower((string) $https) !== 'off') || $serverPort === '443'
+    $forwardedProto = $apiTrustProxyHeaders ? strtolower((string) ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '')) : '';
+    $cfVisitor = $apiTrustProxyHeaders ? (string) ($_SERVER['HTTP_CF_VISITOR'] ?? '') : '';
+    $isCfHttps = $cfVisitor !== '' && str_contains(strtolower($cfVisitor), '"https"');
+    $requestScheme = (!empty($https) && strtolower((string) $https) !== 'off')
+        || $serverPort === '443'
+        || $forwardedProto === 'https'
+        || $isCfHttps
         ? 'https'
         : 'http';
 }
@@ -77,12 +86,15 @@ define('API_RATE_LIMIT_PER_MIN', max(10, (int) env('API_RATE_LIMIT_PER_MIN', 120
 define('API_ENFORCE_IP_POLICY', (bool) env('API_ENFORCE_IP_POLICY', false));
 // Strict mode must be explicitly enabled in .env to avoid accidental production lockout.
 define('API_STRICT_MODE', (bool) env('API_STRICT_MODE', false));
-define('API_TRUST_PROXY_HEADERS', (bool) env('API_TRUST_PROXY_HEADERS', false));
 define('ADMIN_REQUIRE_HTTPS', (bool) env('ADMIN_REQUIRE_HTTPS', IS_PRODUCTION));
 define('ADMIN_ALLOWED_IPS', trim((string) env('ADMIN_ALLOWED_IPS', API_ALLOWED_IPS)));
 define('ADMIN_RATE_LIMIT_PER_MIN', max(5, (int) env('ADMIN_RATE_LIMIT_PER_MIN', 60)));
 define('ADMIN_LOGIN_RATE_LIMIT_PER_MIN', max(3, (int) env('ADMIN_LOGIN_RATE_LIMIT_PER_MIN', 15)));
+define('SYSTEM_LOG_FILE', dirname(__DIR__) . '/storage/logs/error.log');
 define('WEBHOOK_LOG_FILE', dirname(__DIR__) . '/storage/logs/webhook.log');
+define('LOG_LEVEL', strtoupper(trim((string) env('LOG_LEVEL', IS_PRODUCTION ? 'info' : 'debug'))));
+define('LOG_MAX_BYTES', max(65536, (int) env('LOG_MAX_BYTES', 5242880)));
+define('LOG_MAX_FILES', max(1, (int) env('LOG_MAX_FILES', 3)));
 define('ADMIN_ACCESS_KEY', envRequired('ADMIN_ACCESS_KEY'));
 define('ADMIN_DEFAULT_ID', 1);
 define('ADMIN_DEFAULT_USERNAME', 'admin');

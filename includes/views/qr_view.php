@@ -1,18 +1,18 @@
 <?php
-require_once __DIR__ . '/../Auth.php';
 require_once __DIR__ . '/../Core/App.php';
 
 use KaiMail\Core\App;
+use KaiMail\Core\Logging\Logger;
 use KaiMail\Core\Services\QrPresetService;
 
-$isAdmin = Auth::isLoggedIn();
+$isAdmin = isset($isAdmin) ? (bool) $isAdmin : false;
 $qrPresetText = '';
 try {
     /** @var QrPresetService $qrService */
     $qrService = App::getService(QrPresetService::class);
     $qrPresetText = $qrService->getQrText();
 } catch (Throwable $e) {
-    // Ignore load error gracefully
+    Logger::exception($e, 'QR view: failed to load preset text', [], Logger::LEVEL_WARNING);
 }
 
 $presetLines = [];
@@ -41,6 +41,11 @@ if ($qrPresetText !== '') {
 ?>
             <!-- QR Mode Content -->
             <div id="qrModeContent" class="<?= $initialMode === 'qr' ? '' : 'hidden' ?>">
+                <?php $qrHeadingTag = ($initialMode === 'qr') ? 'h1' : 'h2'; ?>
+                <header class="seo-hero">
+                    <<?= $qrHeadingTag ?> class="seo-hero-title">Tạo Mã QR Code Online Miễn Phí</<?= $qrHeadingTag ?>>
+                    <p class="seo-hero-sub">Chuyển đổi văn bản, đường dẫn URL và mã voucher thành mã QR sắc nét chỉ trong một giây.</p>
+                </header>
                 <!-- Main Input Shell for creating QR -->
                 <section class="compose-shell">
                     <div class="compose-row">

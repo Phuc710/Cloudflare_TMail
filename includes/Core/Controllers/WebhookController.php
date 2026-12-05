@@ -9,6 +9,7 @@ use KaiMail\Core\Auth\Permission;
 use KaiMail\Core\Http\ApiException;
 use KaiMail\Core\Http\Request;
 use KaiMail\Core\Http\Response;
+use KaiMail\Core\Logging\Logger;
 use KaiMail\Core\Services\EmailService;
 use KaiMail\Core\Services\MessageService;
 use KaiMail\Core\Services\EmailDecoder;
@@ -96,7 +97,7 @@ final class WebhookController
                 $db = \KaiMail\Core\App::getDb();
                 $db->prepare("UPDATE domains SET is_active = 1 WHERE domain = ? AND type = 'custom'")->execute([$toDomain]);
             } catch (\Throwable $e) {
-                // Ignore
+                Logger::exception($e, 'Webhook custom domain auto-activate failed', ['domain' => $toDomain], Logger::LEVEL_WARNING, 'webhook');
             }
         }
 
@@ -106,7 +107,7 @@ final class WebhookController
         }
 
         if (!$emailAccount) {
-            self::log("Email domain not active or invalid in DB: {$cleanTo}");
+            Logger::channel('webhook')->logWarning('Email domain not active or invalid in DB', ['to' => $cleanTo]);
             return Response::json([
                 'status' => 'ignored',
                 'message' => 'Domain not supported or inactive',
@@ -125,30 +126,23 @@ final class WebhookController
         ]);
 
         if ($savedId === null) {
-            self::log("WARN: Duplicate message skipped: {$messageId}");
+            Logger::channel('webhook')->logWarning('Duplicate message skipped', ['message_id' => $messageId, 'to' => $cleanTo]);
             return Response::json([
                 'status' => 'ignored',
                 'message' => 'Message already exists',
             ]);
         }
 
-        self::log("Message saved ID {$savedId} for {$cleanTo} ({$messageId})");
+        Logger::channel('webhook')->logInfo('Message saved', [
+            'saved_id' => $savedId,
+            'to' => $cleanTo,
+            'message_id' => $messageId,
+        ]);
 
         return Response::json([
             'success' => true,
             'id' => $savedId,
             'message' => 'Message saved successfully',
         ], 201);
-    }
-
-    private static function log(string $msg): void
-    {
-        $logFile = defined('WEBHOOK_LOG_FILE') ? (string) WEBHOOK_LOG_FILE : dirname(__DIR__, 3) . '/storage/logs/webhook.log';
-        $logDir = dirname($logFile);
-        if (!is_dir($logDir)) {
-            @mkdir($logDir, 0775, true);
-        }
-        $ts = date('Y-m-d H:i:s');
-        @file_put_contents($logFile, "[{$ts}] {$msg}\n", FILE_APPEND);
     }
 }

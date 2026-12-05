@@ -5,6 +5,7 @@ namespace KaiMail\Core\Database;
 
 use PDO;
 use Throwable;
+use KaiMail\Core\Logging\Logger;
 use KaiMail\Core\Services\DatabaseCleanupService;
 
 /**
@@ -31,7 +32,7 @@ final class DatabaseOptimizer
             self::ensureDomainColumns($db);
             DatabaseCleanupService::autoCleanOpportunistically($db);
         } catch (Throwable $e) {
-            error_log('DatabaseOptimizer initialization error: ' . $e->getMessage());
+            Logger::exception($e, 'DatabaseOptimizer initialization error');
         }
 
         if (is_file(self::MARKER_FILE)) {
@@ -43,7 +44,7 @@ final class DatabaseOptimizer
             self::ensureIndex($db, 'messages', 'idx_messages_email_read', '(email_id, is_read)');
             self::writeMarker();
         } catch (Throwable $e) {
-            error_log('DatabaseOptimizer error: ' . $e->getMessage());
+            Logger::exception($e, 'DatabaseOptimizer index creation error');
         }
     }
 
@@ -66,7 +67,7 @@ final class DatabaseOptimizer
                 $db->exec("ALTER TABLE `domains` ADD COLUMN `type` ENUM('system', 'custom') DEFAULT 'system' AFTER `verify_token`");
             }
         } catch (Throwable $e) {
-            error_log('ensureDomainColumns error: ' . $e->getMessage());
+            Logger::exception($e, 'DatabaseOptimizer::ensureDomainColumns error');
         }
     }
 

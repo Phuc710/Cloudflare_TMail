@@ -5,6 +5,7 @@ namespace KaiMail\Core\Services;
 
 use PDO;
 use Throwable;
+use KaiMail\Core\Logging\Logger;
 
 /**
  * Database Auto-Cleanup Service.
@@ -111,17 +112,17 @@ final class DatabaseCleanupService
                     ");
                     $deletedOrphans = $stmtDelOrphans ? $stmtDelOrphans->rowCount() : 0;
                 } catch (Throwable $e) {
-                    // Bỏ qua lỗi orphan
+                    Logger::exception($e, 'DatabaseCleanupService orphan cleanup skipped', [], Logger::LEVEL_WARNING);
                 }
             } catch (Throwable $e) {
-                error_log("DatabaseCleanupService execution error: " . $e->getMessage());
+                Logger::exception($e, 'DatabaseCleanupService execution error');
                 throw $e;
             } finally {
                 // Bật lại kiểm tra khóa ngoại sau khi xóa xong
                 try {
                     $this->db->exec("SET FOREIGN_KEY_CHECKS = 1");
                 } catch (Throwable $e) {
-                    // Ignore
+                    Logger::exception($e, 'DatabaseCleanupService failed to re-enable FOREIGN_KEY_CHECKS');
                 }
             }
 
@@ -143,7 +144,7 @@ final class DatabaseCleanupService
                 ");
                 $stmtSetting->execute([$statsJson, $now]);
             } catch (Throwable $e) {
-                // Ignore settings update failure
+                Logger::exception($e, 'DatabaseCleanupService failed to persist last_db_cleanup setting', [], Logger::LEVEL_WARNING);
             }
 
             self::touchMarkerFile();
@@ -184,7 +185,7 @@ final class DatabaseCleanupService
             $service = new self($db);
             $service->cleanExpiredEmails($retentionDays, false);
         } catch (Throwable $e) {
-            error_log('DatabaseCleanupService auto-clean error: ' . $e->getMessage());
+            Logger::exception($e, 'DatabaseCleanupService auto-clean error');
         }
     }
 
@@ -257,7 +258,7 @@ final class DatabaseCleanupService
                 $lastCleanup = json_decode((string) $val, true);
             }
         } catch (Throwable $e) {
-            // Ignore
+            Logger::exception($e, 'DatabaseCleanupService failed to read last_db_cleanup setting', [], Logger::LEVEL_DEBUG);
         }
 
         return [

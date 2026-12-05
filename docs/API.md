@@ -13,7 +13,7 @@ Hệ thống hỗ trợ 2 phong cách gọi:
 Hệ thống hỗ trợ **Multi-tenant Dynamic API Token** (cấp phát theo từng Bot / Khách hàng trực tiếp trên Admin Portal) và bảo vệ bằng chữ ký điện tử **HMAC-SHA256** chống Replay Attack & chống giả mạo dữ liệu.
 
 ### 1.1. Cặp Khóa Xác Thực (API Token Pair)
-Khi tạo API Token trong trang Quản trị (`/adminkaishop/tokens`), bạn sẽ nhận được một cặp khóa:
+Khi tạo API Token trong trang Quản trị (`/admin/tokens`), bạn sẽ nhận được một cặp khóa:
 
 | Tên Khóa | Tiền Tố | Header Truyền | Mục Đích |
 |---|---|---|---|

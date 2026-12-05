@@ -395,7 +395,6 @@ export class KaiMailModalsController {
                     }
                 }, 2000);
             }
-            this.toast("Đã sao chép mã Worker vào clipboard", "success");
         } catch {
             const input = document.createElement("textarea");
             input.value = this.currentWorkerCode;
@@ -403,7 +402,6 @@ export class KaiMailModalsController {
             input.select();
             document.execCommand("copy");
             document.body.removeChild(input);
-            this.toast("Đã sao chép mã Worker", "success");
         }
     }
 

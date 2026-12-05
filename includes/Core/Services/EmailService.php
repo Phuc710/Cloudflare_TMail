@@ -6,6 +6,7 @@ namespace KaiMail\Core\Services;
 use PDO;
 use PDOException;
 use KaiMail\Core\Http\ApiException;
+use KaiMail\Core\Logging\Logger;
 
 /**
  * Clean, senior-grade Email management service.
@@ -124,7 +125,7 @@ final class EmailService
                     $errors[] = "[{$attempt}/{$quantity}] Email đã tồn tại: {$email}";
                 } else {
                     $errors[] = "[{$attempt}/{$quantity}] Tạo thất bại: {$email}";
-                    error_log("EmailService::createEmails error: " . $e->getMessage());
+                    Logger::exception($e, 'EmailService::createEmails error', ['email' => $email]);
                 }
             }
         }
@@ -289,7 +290,7 @@ final class EmailService
             if ($existing) {
                 return $existing;
             }
-            error_log("EmailService::getOrCreateEmail error: " . $e->getMessage());
+            Logger::exception($e, 'EmailService::getOrCreateEmail error', ['email' => $cleanEmail]);
             return null;
         }
     }
@@ -431,7 +432,7 @@ final class EmailService
             $stmtMsg = $this->db->prepare("DELETE FROM messages WHERE email_id = ?");
             $stmtMsg->execute([$emailId]);
         } catch (\Throwable $e) {
-            // Ignore if foreign key cascade handles it or table structure differs
+            Logger::exception($e, 'EmailService::deleteByAddress message cleanup error', ['email_id' => $emailId], Logger::LEVEL_DEBUG);
         }
 
         $stmt = $this->db->prepare("DELETE FROM emails WHERE id = ?");

@@ -8,6 +8,7 @@ require_once __DIR__ . '/../includes/AdminLayout.php';
 require_once __DIR__ . '/../includes/Core/App.php';
 
 use KaiMail\Core\App;
+use KaiMail\Core\Logging\Logger;
 use KaiMail\Core\Services\TokenService;
 
 $admin = ['username' => 'admin'];
@@ -37,7 +38,7 @@ try {
         $stats['total_requests'] += (int) ($t['total_requests'] ?? 0);
     }
 } catch (Throwable $e) {
-    error_log('Admin tokens: load failed - ' . $e->getMessage());
+    Logger::exception($e, 'Admin tokens: load failed');
 }
 
 AdminLayout::begin('Quản lý API Token', 'tokens', (string) ($admin['username'] ?? 'admin'));
@@ -48,7 +49,7 @@ AdminLayout::begin('Quản lý API Token', 'tokens', (string) ($admin['username'
         <p>Cấp phát khóa API đa người dùng (Multi-tenant), phân quyền Rate Limit và giám sát lưu lượng gọi API.</p>
     </div>
     <div class="page-actions">
-        <a href="<?= htmlspecialchars(BASE_URL, ENT_QUOTES, 'UTF-8') ?>/adminkaishop/docs-api" class="btn secondary">
+        <a href="<?= htmlspecialchars(BASE_URL, ENT_QUOTES, 'UTF-8') ?>/admin/docs-api" class="btn secondary">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <polyline points="16 18 22 12 16 6"></polyline>
                 <polyline points="8 6 2 12 8 18"></polyline>
@@ -270,20 +271,20 @@ AdminLayout::begin('Quản lý API Token', 'tokens', (string) ($admin['username'
             </button>
         </div>
         <div class="modal-body">
-            <div style="background: var(--slate-50); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 16px; margin-bottom: 20px;">
-                <div style="margin-bottom: 14px;">
-                    <label style="display: block; font-size: 0.8rem; font-weight: 600; color: var(--slate-600); margin-bottom: 6px;">KEY ID (X-API-KEY)</label>
-                    <div style="display: flex; gap: 8px;">
-                        <input type="text" id="createdKeyId" readonly style="font-family: var(--font-mono); font-size: 0.88rem; background: #fff;">
-                        <button type="button" class="btn secondary btn-sm" id="btnCopyCreatedKeyId">Copy</button>
+            <div class="token-secret-box">
+                <div class="form-group">
+                    <label class="token-secret-label" for="createdKeyId">KEY ID (X-API-KEY)</label>
+                    <div class="token-copy-row">
+                        <input type="text" id="createdKeyId" class="form-control token-copy-input" readonly>
+                        <button type="button" class="btn secondary btn-token-copy" id="btnCopyCreatedKeyId">Copy</button>
                     </div>
                 </div>
 
-                <div>
-                    <label style="display: block; font-size: 0.8rem; font-weight: 600; color: var(--slate-600); margin-bottom: 6px;">SECRET KEY</label>
-                    <div style="display: flex; gap: 8px;">
-                        <input type="text" id="createdSecretKey" readonly style="font-family: var(--font-mono); font-size: 0.88rem; background: #fff;">
-                        <button type="button" class="btn secondary btn-sm" id="btnCopyCreatedSecretKey">Copy</button>
+                <div class="form-group">
+                    <label class="token-secret-label" for="createdSecretKey">SECRET KEY</label>
+                    <div class="token-copy-row">
+                        <input type="text" id="createdSecretKey" class="form-control token-copy-input" readonly>
+                        <button type="button" class="btn secondary btn-token-copy" id="btnCopyCreatedSecretKey">Copy</button>
                     </div>
                 </div>
             </div>
@@ -425,11 +426,11 @@ AdminLayout::begin('Quản lý API Token', 'tokens', (string) ($admin['username'
                     <strong>Đã cấp lại Secret Key mới thành công!</strong>
                 </div>
 
-                <div style="margin-bottom: 20px;">
-                    <label style="display: block; font-size: 0.8rem; font-weight: 600; color: var(--slate-600); margin-bottom: 6px;">SECRET KEY MỚI</label>
-                    <div style="display: flex; gap: 8px;">
-                        <input type="text" id="newRegeneratedSecretKey" readonly style="font-family: var(--font-mono); font-size: 0.88rem; background: #fff; width: 100%;">
-                        <button type="button" class="btn secondary btn-sm" id="btnCopyRegeneratedSecret">Copy</button>
+                <div class="form-group">
+                    <label class="token-secret-label" for="newRegeneratedSecretKey">SECRET KEY MỚI</label>
+                    <div class="token-copy-row">
+                        <input type="text" id="newRegeneratedSecretKey" class="form-control token-copy-input" readonly>
+                        <button type="button" class="btn secondary btn-token-copy" id="btnCopyRegeneratedSecret">Copy</button>
                     </div>
                 </div>
 
@@ -440,44 +441,6 @@ AdminLayout::begin('Quản lý API Token', 'tokens', (string) ($admin['username'
         </div>
     </div>
 </div>
-
-<style>
-.token-action-wrapper {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-}
-.btn-icon {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 32px;
-    height: 32px;
-    padding: 0;
-    border: 1px solid var(--border-subtle, #e2e8f0);
-    border-radius: var(--radius-sm, 6px);
-    background: #fff;
-    color: var(--slate-600, #475569);
-    cursor: pointer;
-    transition: all 0.15s ease;
-}
-.btn-icon:hover {
-    background: var(--slate-100, #f1f5f9);
-    color: var(--slate-900, #0f172a);
-    border-color: var(--border-strong, #cbd5e1);
-}
-.btn-icon.danger:hover {
-    background: #fef2f2;
-    color: #dc2626;
-    border-color: #fca5a5;
-}
-.btn-icon.warning:hover {
-    background: #fffbeb;
-    color: #d97706;
-    border-color: #fde68a;
-}
-</style>
 
 <?php
 AdminLayout::end();

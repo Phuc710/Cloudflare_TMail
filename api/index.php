@@ -70,6 +70,12 @@ if ($segments[0] === 'qr-presets') {
     exit;
 }
 
+// REST route: /api/ads and /api/ads/events
+if ($segments[0] === 'ads') {
+    App::run(\KaiMail\Core\Controllers\AdController::class);
+    exit;
+}
+
 // No route matched
 Response::error('Not found', 404, 'NotFound', [
     'path' => '/' . $path,

@@ -179,7 +179,7 @@ class AdminDashboardPage {
             const { ok, data, status } = await this.core.fetchJson("/api/admin/stats.php");
             if (!ok || !data) {
                 if (!silent) {
-                    const message = data?.error || data?.message || `Không thể tải thống kê (HTTP ${status || 0})`;
+                    const message = data?.message || data?.error || `Không thể tải thống kê (HTTP ${status || 0})`;
                     this.core.showToast(message, "error");
                 }
                 return;
@@ -543,7 +543,7 @@ class AdminDashboardPage {
             });
 
             if (!ok) {
-                this.core.showToast(data?.error || "Không thể lưu ghi chú", "error");
+                this.core.showToast(data?.message || data?.error || "Không thể lưu ghi chú", "error");
                 return;
             }
 
@@ -612,7 +612,7 @@ class AdminDashboardPage {
             });
 
             if (!ok) {
-                this.core.showToast(data?.error || "Dọn dẹp DB thất bại", "error");
+                this.core.showToast(data?.message || data?.error || "Dọn dẹp DB thất bại", "error");
                 return;
             }
 
@@ -781,7 +781,7 @@ class AdminDashboardPage {
             });
 
             if (!ok) {
-                this.core.showToast(data?.error || "Không thể xóa email", "error");
+                this.core.showToast(data?.message || data?.error || "Không thể xóa email", "error");
                 return;
             }
 
@@ -812,7 +812,7 @@ class AdminDashboardPage {
             });
 
             if (!ok) {
-                this.core.showToast(data?.error || "Không thể xóa email", "error");
+                this.core.showToast(data?.message || data?.error || "Không thể xóa email", "error");
                 return;
             }
 
@@ -844,7 +844,7 @@ class AdminDashboardPage {
         try {
             const { ok, data } = await this.core.fetchJson(`/api/admin/messages.php?email_id=${emailId}`);
             if (!ok || !data) {
-                const errMsg = data?.error || data?.message || "Không thể tải danh sách tin nhắn";
+                const errMsg = data?.message || data?.error || "Không thể tải danh sách tin nhắn";
                 modalBody.innerHTML = `<div class="error-state">${this.core.escapeHtml(errMsg)}</div>`;
                 return;
             }
@@ -938,16 +938,17 @@ class AdminDashboardPage {
         if (!confirmed) return;
 
         try {
-            const params = new URLSearchParams({ id: String(messageId) });
+            const payload = {
+                _method: "DELETE",
+                id: messageId,
+            };
             if (targetEmailId) {
-                params.set("email_id", String(targetEmailId));
+                payload.email_id = targetEmailId;
             }
-            const { ok, data } = await this.core.fetchJson(`/api/admin/messages.php?${params.toString()}`, {
-                method: "DELETE",
-            });
+            const { ok, data } = await this.core.postJson("/api/admin/messages.php", payload);
 
             if (!ok) {
-                this.core.showToast(data?.error || "Không thể xóa tin nhắn", "error");
+                this.core.showToast(data?.message || data?.error || "Không thể xóa tin nhắn", "error");
                 return;
             }
 
@@ -981,16 +982,14 @@ class AdminDashboardPage {
         if (!confirmed) return;
 
         try {
-            const params = new URLSearchParams({
-                email_id: String(targetEmailId),
-                delete_all: "1",
-            });
-            const { ok, data } = await this.core.fetchJson(`/api/admin/messages.php?${params.toString()}`, {
-                method: "DELETE",
+            const { ok, data } = await this.core.postJson("/api/admin/messages.php", {
+                _method: "DELETE",
+                email_id: targetEmailId,
+                delete_all: true,
             });
 
             if (!ok) {
-                this.core.showToast(data?.error || "Không thể xóa tin nhắn", "error");
+                this.core.showToast(data?.message || data?.error || "Không thể xóa tin nhắn", "error");
                 return;
             }
 

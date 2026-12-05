@@ -140,10 +140,12 @@ final class EmailController
         }
 
         // 4. Create email(s)
+        Gate::authorize($context, Permission::EMAIL_CREATE_SINGLE, null, 'Không có quyền tạo email');
+
         $maxAllowed = 10;
         if (Gate::allows($context, Permission::EMAIL_CREATE_BATCH)) {
             $maxAllowed = 50;
-        } elseif (Gate::allows($context, Permission::EMAIL_CREATE_SINGLE)) {
+        } else {
             $maxAllowed = $context->isPublicUser() ? 1 : 10;
             if ($context->isPublicUser()) {
                 $clientIp = $request->getClientIp();
@@ -152,8 +154,6 @@ final class EmailController
                     throw ApiException::tooManyRequests('Bạn đang tạo email quá nhanh. Vui lòng chờ ' . $rate['retry_after'] . ' giây.');
                 }
             }
-        } else {
-            throw ApiException::forbidden('Không có quyền tạo email');
         }
 
         $source = $context->isAdmin() ? 'admin' : ($context->isApiUser() ? 'api' : 'user');

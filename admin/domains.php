@@ -8,6 +8,7 @@ require_once __DIR__ . '/../includes/AdminLayout.php';
 require_once __DIR__ . '/../includes/Core/App.php';
 
 use KaiMail\Core\App;
+use KaiMail\Core\Logging\Logger;
 use KaiMail\Core\Services\DomainService;
 
 $admin = ['username' => 'admin'];
@@ -35,7 +36,7 @@ try {
         $stats['total_emails'] += (int) ($d['email_count'] ?? 0);
     }
 } catch (Throwable $e) {
-    error_log('Admin domains: load failed - ' . $e->getMessage());
+    Logger::exception($e, 'Admin domains: load failed');
 }
 
 AdminLayout::begin('Quản lý domain', 'domains', (string) ($admin['username'] ?? 'admin'));
@@ -46,7 +47,7 @@ AdminLayout::begin('Quản lý domain', 'domains', (string) ($admin['username'] 
         <p>Quản lý các tên miền tiếp nhận email, kiểm soát trạng thái hoạt động và cấu hình Cloudflare Email Routing.</p>
     </div>
     <div class="page-actions">
-        <a href="<?= htmlspecialchars(BASE_URL, ENT_QUOTES, 'UTF-8') ?>/adminkaishop/docs-domain" class="btn secondary">
+        <a href="<?= htmlspecialchars(BASE_URL, ENT_QUOTES, 'UTF-8') ?>/admin/docs-domain" class="btn secondary">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
                 <polyline points="14 2 14 8 20 8"></polyline>
@@ -301,7 +302,7 @@ AdminLayout::begin('Quản lý domain', 'domains', (string) ($admin['username'] 
                         </svg>
                         <div>
                             <span>Cần cấu hình DNS Cloudflare Email Routing trước để domain có thể nhận email mượt mà.</span>
-                            <a href="<?= htmlspecialchars(BASE_URL, ENT_QUOTES, 'UTF-8') ?>/adminkaishop/docs-domain" target="_blank" style="display: inline-block; margin-top: 4px; font-weight: 600; text-decoration: underline;">
+                            <a href="<?= htmlspecialchars(BASE_URL, ENT_QUOTES, 'UTF-8') ?>/admin/docs-domain" target="_blank" style="display: inline-block; margin-top: 4px; font-weight: 600; text-decoration: underline;">
                                 Xem hướng dẫn chi tiết &rarr;
                             </a>
                         </div>

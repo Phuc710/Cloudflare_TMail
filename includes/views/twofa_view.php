@@ -1,4 +1,9 @@
             <div id="twofaModeContent" class="<?= $initialMode === 'twofa' ? '' : 'hidden' ?>">
+                <?php $twofaHeadingTag = ($initialMode === 'twofa') ? 'h1' : 'h2'; ?>
+                <header class="seo-hero">
+                    <<?= $twofaHeadingTag ?> class="seo-hero-title">Trình Xác Thực 2FA Online Miễn Phí (TOTP)</<?= $twofaHeadingTag ?>>
+                    <p class="seo-hero-sub">Lấy mã OTP 6 số chuẩn RFC 6238 trực tiếp trên trình duyệt cho Facebook, Google, Telegram, TikTok, Discord — nhanh và không lưu khóa bí mật.</p>
+                </header>
                 <section class="compose-shell">
                     <div class="compose-row">
                         <div class="email-input-wrapper">

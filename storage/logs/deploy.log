@@ -1,3 +1,8 @@
 [2026-03-05 15:03:47] [REJECT] method_not_allowed {"request_id":"22ce067700e2183e","ip":"::1","method":"GET","event":""}
 [2026-03-05 15:04:02] [REJECT] method_not_allowed {"request_id":"9f8561beaafd54c7","ip":"::1","method":"GET","event":""}
 [2026-03-05 15:04:30] [REJECT] missing_or_invalid_signature_header {"request_id":"27f68d8fac361715","ip":"::1","method":"POST","event":""}
+[2026-12-05 12:31:39] [REJECT] method_not_allowed {"ip":"127.0.0.1","method":"GET","event":"","request_id":"28966e65bbe7"}
+[2026-12-05 12:31:39] [REJECT] missing_or_invalid_signature_header {"ip":"127.0.0.1","method":"POST","event":"ping","request_id":"28966e65bbe7"}
+[2026-12-05 12:31:39] [INFO] webhook_ping_ok {"ip":"127.0.0.1","request_id":"28966e65bbe7"}
+[2026-12-05 12:31:39] [INFO] ignored_branch {"ip":"127.0.0.1","ref":"refs/heads/dev","expected":"refs/heads/main","request_id":"28966e65bbe7"}
+[2026-12-05 12:31:39] [REJECT] method_not_allowed {"ip":"::1","method":"GET","event":"","request_id":"44dfd5c048e8"}

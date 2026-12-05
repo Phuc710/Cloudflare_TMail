@@ -11,6 +11,7 @@ use KaiMail\Core\Auth\Authenticator;
 use KaiMail\Core\Http\ApiException;
 use KaiMail\Core\Http\Request;
 use KaiMail\Core\Http\Response;
+use KaiMail\Core\Logging\Logger;
 use KaiMail\Core\Services\EmailService;
 use KaiMail\Core\Services\MessageService;
 use KaiMail\Core\Services\DomainService;
@@ -19,6 +20,7 @@ use KaiMail\Core\Services\StatsService;
 use KaiMail\Core\Services\CheckerService;
 use KaiMail\Core\Services\TokenService;
 use KaiMail\Core\Services\QrPresetService;
+use KaiMail\Core\Services\AdService;
 use KaiMail\Core\Services\DatabaseCleanupService;
 
 /**
@@ -37,6 +39,13 @@ final class App
         if (!function_exists('getDB')) {
             require_once dirname(__DIR__, 2) . '/config/database.php';
         }
+
+        Logger::configure(
+            defined('LOG_LEVEL') ? (string) LOG_LEVEL : Logger::LEVEL_INFO,
+            defined('SYSTEM_LOG_FILE') ? (string) SYSTEM_LOG_FILE : null,
+            defined('LOG_MAX_BYTES') ? (int) LOG_MAX_BYTES : null
+        );
+        Logger::registerGlobalHandlers();
 
         if (self::$db === null) {
             self::$db = \getDB();
@@ -73,6 +82,7 @@ final class App
             CheckerService::class => new CheckerService(self::$db),
             TokenService::class => new TokenService(self::$db),
             QrPresetService::class => new QrPresetService(self::$db),
+            AdService::class => new AdService(self::$db),
             DatabaseCleanupService::class => new DatabaseCleanupService(self::$db),
             default => throw new \InvalidArgumentException("Unknown service: {$class}"),
         };
@@ -112,6 +122,9 @@ final class App
             Controllers\QrPresetController::class => new Controllers\QrPresetController(
                 self::getService(QrPresetService::class)
             ),
+            Controllers\AdController::class => new Controllers\AdController(
+                self::getService(AdService::class)
+            ),
             Controllers\LongPollController::class => new Controllers\LongPollController(
                 self::getDb()
             ),
@@ -135,6 +148,11 @@ final class App
         self::boot();
 
         $request = Request::capture();
+        Logger::setContext([
+            'method' => $request->getMethod(),
+            'path' => $request->getPath(),
+            'ip' => $request->getClientIp(),
+        ]);
 
         // Handle preflight OPTIONS request
         if ($request->isMethod('OPTIONS')) {
@@ -147,6 +165,10 @@ final class App
         try {
             // Authenticate and authorize request
             $authContext = Authenticator::authenticate($request, $requiredPermission);
+            Logger::addContext([
+                'auth_role' => $authContext->getRole()->value,
+                'auth_type' => $authContext->getAuthType(),
+            ]);
 
             // Instantiate controller and execute action
             $controller = self::makeController($controllerClass);
@@ -158,9 +180,23 @@ final class App
                 $response->send();
             }
         } catch (ApiException $e) {
+            $status = $e->getStatusCode();
+            $logPayload = [
+                'status' => $status,
+                'error_type' => $e->getErrorType(),
+                'message' => $e->getMessage(),
+            ];
+            if ($status >= 500) {
+                Logger::exception($e, 'API server exception', $logPayload);
+            } elseif (in_array($status, [401, 403, 429], true)) {
+                Logger::warning('API access rejected', $logPayload);
+            } else {
+                Logger::debug('API client error', $logPayload);
+            }
+
             $errorResponse = Response::error(
                 $e->getMessage(),
-                $e->getStatusCode(),
+                $status,
                 $e->getErrorType(),
                 $e->getDetails()
             );
@@ -168,17 +204,15 @@ final class App
             $errorResponse->setCors($request, BASE_URL);
             $errorResponse->send();
         } catch (Throwable $e) {
-            error_log("Unhandled Application Exception: " . $e->getMessage() . "\n" . $e->getTraceAsString());
+            Logger::exception($e, 'Unhandled application exception', [], Logger::LEVEL_CRITICAL);
 
             $message = 'Đã xảy ra lỗi hệ thống';
-            $details = [];
+            $details = ['request_id' => Logger::getRequestId()];
             if (defined('EXPOSE_ERROR_DETAILS') && EXPOSE_ERROR_DETAILS) {
                 $message = $e->getMessage();
-                $details = [
-                    'exception' => get_class($e),
-                    'file' => basename($e->getFile()),
-                    'line' => $e->getLine(),
-                ];
+                $details['exception'] = get_class($e);
+                $details['file'] = basename($e->getFile());
+                $details['line'] = $e->getLine();
             }
 
             $errorResponse = Response::error($message, 500, 'InternalServerError', $details);

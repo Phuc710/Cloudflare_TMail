@@ -16,7 +16,10 @@ final class UserLayout
     {
         $siteUrl = rtrim((string) (defined('BASE_URL') ? BASE_URL : ''), '/');
         if ($siteUrl === '') {
-            $protocol = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https://' : 'http://';
+            $isHttps = function_exists('isHttpsRequest')
+                ? isHttpsRequest()
+                : ((!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || ((string) ($_SERVER['SERVER_PORT'] ?? '')) === '443');
+            $protocol = $isHttps ? 'https://' : 'http://';
             $siteUrl = $protocol . ($_SERVER['HTTP_HOST'] ?? 'localhost');
         }
 
@@ -152,14 +155,30 @@ HTML;
      */
     public static function renderFooter(): void
     {
+        $siteUrl = rtrim((string) (defined('BASE_URL') ? BASE_URL : ''), '/');
+        if ($siteUrl === '') {
+            $isHttps = function_exists('isHttpsRequest')
+                ? isHttpsRequest()
+                : ((!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || ((string) ($_SERVER['SERVER_PORT'] ?? '')) === '443');
+            $protocol = $isHttps ? 'https://' : 'http://';
+            $siteUrl = $protocol . ($_SERVER['HTTP_HOST'] ?? 'localhost');
+        }
+        $safeSiteUrl = htmlspecialchars($siteUrl, ENT_QUOTES, 'UTF-8');
+
         echo <<<HTML
         <footer class="user-page-footer">
             <div class="footer-container">
                 <div class="footer-left">
                     <span class="footer-brand-title">KaiMail</span>
                     <span class="footer-sep" aria-hidden="true">•</span>
-                    <span class="footer-desc">Dịch vụ Temp Mail &amp; Trình xác thực 2FA miễn phí</span>
+                    <span class="footer-desc">Free Temp Mail &amp; Trình xác thực 2FA miễn phí</span>
                 </div>
+                <nav class="footer-nav-links" aria-label="Công cụ KaiMail">
+                    <a href="{$safeSiteUrl}/" class="footer-link">Free Temp Mail</a>
+                    <a href="{$safeSiteUrl}/2fa" class="footer-link">Get 2FA</a>
+                    <a href="{$safeSiteUrl}/qr" class="footer-link">Tạo QR Code</a>
+                    <a href="{$safeSiteUrl}/docs" class="footer-link">Docs API</a>
+                </nav>
                 <div class="footer-right">
                     <span class="footer-eco-label">Hệ sinh thái:</span>
                     <a href="https://kaishop.id.vn/" target="_blank" rel="noopener noreferrer" class="footer-link footer-link-kai">

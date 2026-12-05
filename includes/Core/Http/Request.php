@@ -328,6 +328,10 @@ final class Request
 
     private static function resolveIsHttps(): bool
     {
+        if (function_exists('isHttpsRequest')) {
+            return isHttpsRequest();
+        }
+
         $https = strtolower((string) ($_SERVER['HTTPS'] ?? ''));
         if ($https !== '' && $https !== 'off') {
             return true;
@@ -336,6 +340,10 @@ final class Request
         if (defined('API_TRUST_PROXY_HEADERS') && API_TRUST_PROXY_HEADERS) {
             $proto = strtolower((string) ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? ''));
             if ($proto === 'https') {
+                return true;
+            }
+            $cfVisitor = strtolower((string) ($_SERVER['HTTP_CF_VISITOR'] ?? ''));
+            if ($cfVisitor !== '' && str_contains($cfVisitor, '"https"')) {
                 return true;
             }
         }

@@ -8,6 +8,30 @@
 require_once __DIR__ . '/config.php';
 require_once dirname(__DIR__) . '/includes/Core/bootstrap.php';
 
+/**
+ * Detect whether the current request is served over HTTPS (honoring trusted proxy headers).
+ */
+function isHttpsRequest(): bool
+{
+    $https = strtolower((string) ($_SERVER['HTTPS'] ?? ''));
+    if ($https !== '' && $https !== 'off') {
+        return true;
+    }
+
+    if (defined('API_TRUST_PROXY_HEADERS') && API_TRUST_PROXY_HEADERS) {
+        $proto = strtolower((string) ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? ''));
+        if ($proto === 'https') {
+            return true;
+        }
+        $cfVisitor = strtolower((string) ($_SERVER['HTTP_CF_VISITOR'] ?? ''));
+        if ($cfVisitor !== '' && str_contains($cfVisitor, '"https"')) {
+            return true;
+        }
+    }
+
+    return ((string) ($_SERVER['SERVER_PORT'] ?? '')) === '443';
+}
+
 // ======================
 // DOMAIN HELPERS
 // ======================
@@ -36,7 +60,7 @@ function getDefaultDomain(): ?string
         $defaultDomain = $result ? $result['domain'] : null;
         return $defaultDomain;
     } catch (Exception $e) {
-        error_log("Error getting default domain: " . $e->getMessage());
+        \KaiMail\Core\Logging\Logger::exception($e, 'Error getting default domain');
         return null;
     }
 }
@@ -61,7 +85,7 @@ function getActiveDomains(): array
         $domains = $stmt->fetchAll(PDO::FETCH_COLUMN);
         return $domains;
     } catch (Exception $e) {
-        error_log("Error getting active domains: " . $e->getMessage());
+        \KaiMail\Core\Logging\Logger::exception($e, 'Error getting active domains');
         return [];
     }
 }

@@ -66,6 +66,7 @@ $appSrc = $rootDir . DIRECTORY_SEPARATOR . 'js' . DIRECTORY_SEPARATOR . 'src' . 
 
 $cssTargets = [
     '/css/home.css' => $rootDir . '/css/home.css',
+    '/css/home-sponsors.css' => $rootDir . '/css/home-sponsors.css',
     '/css/admin.css' => $rootDir . '/css/admin.css',
     '/css/docs.css' => $rootDir . '/css/docs.css',
 ];

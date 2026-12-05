@@ -5,7 +5,7 @@ class AdminCore {
     constructor(baseUrl) {
         let detected = (baseUrl || "").replace(/\/+$/, "");
         const pathname = window.location.pathname;
-        const match = pathname.match(/^(.*?)\/adminkaishop/i);
+        const match = pathname.match(/^(.*?)\/admin(?:\/|$)/i);
         if (match && match[1] !== undefined) {
             detected = window.location.origin + match[1];
         } else if (!detected || !detected.startsWith(window.location.origin)) {
@@ -48,11 +48,11 @@ class AdminCore {
     }
 
     isLoginPage() {
-        return window.location.pathname.includes("/adminkaishop/login");
+        return /\/admin\/login(?:\/|$)/i.test(window.location.pathname);
     }
 
     isAdminUiPage() {
-        return window.location.pathname.includes("/adminkaishop");
+        return /\/admin(?:\/|$)/i.test(window.location.pathname);
     }
 
     async ensureAdminUiAuthenticated() {
@@ -67,7 +67,7 @@ class AdminCore {
             });
 
             if (response.status === 401) {
-                window.location.href = this.buildUrl("/adminkaishop/login");
+                window.location.href = this.buildUrl("/admin/login");
                 return false;
             }
 
@@ -78,9 +78,9 @@ class AdminCore {
         }
     }
 
-    buildHeaders(path, existingHeaders = {}) {
+    buildHeaders(path, existingHeaders = {}, hasBody = false) {
         const headers = new Headers(existingHeaders || {});
-        if (!headers.has("Content-Type")) {
+        if (hasBody && !headers.has("Content-Type")) {
             headers.set("Content-Type", "application/json");
         }
         return headers;
@@ -88,7 +88,8 @@ class AdminCore {
 
     async fetchJson(path, options = {}) {
         const requestOptions = { ...options };
-        requestOptions.headers = this.buildHeaders(path, requestOptions.headers || {});
+        const hasBody = requestOptions.body !== undefined && requestOptions.body !== null;
+        requestOptions.headers = this.buildHeaders(path, requestOptions.headers || {}, hasBody);
 
         const response = await fetch(this.buildUrl(path), requestOptions);
         let data = null;
@@ -101,7 +102,7 @@ class AdminCore {
 
         if (response.status === 401 && this.isAdminUiPage() && !this.isLoginPage() && path.startsWith("/api/admin/")) {
             this.clearAdminAccessKey();
-            window.location.href = this.buildUrl("/adminkaishop/login");
+            window.location.href = this.buildUrl("/admin/login");
         }
 
         return { ok: response.ok, status: response.status, data };
@@ -116,6 +117,11 @@ class AdminCore {
     }
 
     showToast(message, type = "") {
+        // Only show error and warning toasts; suppress success/info notifications.
+        if (type !== "error" && type !== "warning") {
+            return;
+        }
+
         const localizedMessage = this.localizeApiError(message);
         const swal = window.Swal;
         if (swal && typeof swal.fire === "function") {
@@ -449,7 +455,7 @@ class AdminCore {
             } catch (error) {
                 // Bỏ qua lỗi đăng xuất phía API.
             }
-            window.location.href = this.buildUrl("/adminkaishop/login");
+            window.location.href = this.buildUrl("/admin/login");
         });
     }
 
@@ -537,7 +543,7 @@ class AdminCore {
             try {
                 const { ok, data } = await this.postJson("/api/admin/emails.php", payload);
                 if (!ok) {
-                    this.showToast(data?.error || "Không thể tạo email", "error");
+                    this.showToast(data?.message || data?.error || "Không thể tạo email", "error");
                     return;
                 }
 
@@ -1537,14 +1543,31 @@ class AdminCore {
                         if (keyIdInput) keyIdInput.value = createdToken.key_id;
                         if (secretKeyInput) secretKeyInput.value = createdToken.secret_key;
 
+                        const flashCopyButton = (btn) => {
+                            if (!btn) return;
+                            const prevText = btn.textContent;
+                            btn.textContent = "Đã chép";
+                            btn.classList.add("is-copied");
+                            setTimeout(() => {
+                                btn.textContent = prevText || "Copy";
+                                btn.classList.remove("is-copied");
+                            }, 1500);
+                        };
+
                         const btnCopyKeyId = document.getElementById("btnCopyCreatedKeyId");
                         if (btnCopyKeyId) {
-                            btnCopyKeyId.onclick = () => this.copyToClipboard(createdToken.key_id);
+                            btnCopyKeyId.onclick = async () => {
+                                await this.copyToClipboard(createdToken.key_id);
+                                flashCopyButton(btnCopyKeyId);
+                            };
                         }
 
                         const btnCopySecret = document.getElementById("btnCopyCreatedSecretKey");
                         if (btnCopySecret) {
-                            btnCopySecret.onclick = () => this.copyToClipboard(createdToken.secret_key);
+                            btnCopySecret.onclick = async () => {
+                                await this.copyToClipboard(createdToken.secret_key);
+                                flashCopyButton(btnCopySecret);
+                            };
                         }
 
                         this.openModal("tokenCreatedModal");
@@ -1683,7 +1706,16 @@ class AdminCore {
 
                         if (secretInput) secretInput.value = updated.secret_key;
                         if (copyBtn) {
-                            copyBtn.onclick = () => this.copyToClipboard(updated.secret_key);
+                            copyBtn.onclick = async () => {
+                                await this.copyToClipboard(updated.secret_key);
+                                const prevText = copyBtn.textContent;
+                                copyBtn.textContent = "Đã chép";
+                                copyBtn.classList.add("is-copied");
+                                setTimeout(() => {
+                                    copyBtn.textContent = prevText || "Copy";
+                                    copyBtn.classList.remove("is-copied");
+                                }, 1500);
+                            };
                         }
 
                         if (confirmPane) confirmPane.classList.add("hidden");

@@ -6,6 +6,7 @@ namespace KaiMail\Core\Services;
 use PDO;
 use Throwable;
 use KaiMail\Core\Http\ApiException;
+use KaiMail\Core\Logging\Logger;
 
 /**
  * Enterprise Custom Domain Management Service.
@@ -137,7 +138,7 @@ final class CustomDomainService
                     }
                 }
             } catch (Throwable $e) {
-                // Fallback
+                Logger::exception($e, 'CustomDomainService native DNS lookup failed', ['domain' => $domain], Logger::LEVEL_DEBUG);
             }
         }
 
@@ -168,7 +169,7 @@ final class CustomDomainService
                     }
                 }
             } catch (Throwable $e) {
-                // Ignore DoH error
+                Logger::exception($e, 'CustomDomainService DoH lookup failed', ['domain' => $domain], Logger::LEVEL_WARNING);
             }
         }
 

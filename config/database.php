@@ -3,6 +3,9 @@
 if (!defined('DB_HOST')) {
     require_once __DIR__ . '/config.php';
 }
+require_once dirname(__DIR__) . '/includes/Core/bootstrap.php';
+
+use KaiMail\Core\Logging\Logger;
 
 
 /**
@@ -29,10 +32,13 @@ function getDB(): PDO
 
             $pdo->exec("SET time_zone = '{$dbTimezone}';");
         } catch (PDOException $e) {
-            error_log("Database connection failed: " . $e->getMessage());
+            Logger::exception($e, 'Database connection failed', [], Logger::LEVEL_CRITICAL);
             http_response_code(500);
             header('Content-Type: application/json; charset=utf-8');
-            $response = ['error' => 'Database connection failed'];
+            $response = [
+                'error' => 'Database connection failed',
+                'request_id' => Logger::getRequestId(),
+            ];
             if (EXPOSE_ERROR_DETAILS) {
                 $response['message'] = $e->getMessage();
             }

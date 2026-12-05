@@ -4,14 +4,19 @@
  */
 
 export function toast(message, type = "info") {
-    const iconMap = { success: "success", error: "error", warning: "warning", info: "info" };
+    // Only surface error and warning notifications; suppress success/info popups.
+    if (type !== "error" && type !== "warning") {
+        return;
+    }
+
+    const iconMap = { error: "error", warning: "warning" };
     const text = localizeError(message);
 
     if (window.Swal && typeof window.Swal.fire === "function") {
         window.Swal.fire({
             toast: true,
             position: "top-end",
-            icon: iconMap[type] || "info",
+            icon: iconMap[type] || "error",
             title: text,
             showConfirmButton: false,
             timer: type === "error" ? 4000 : 2500,

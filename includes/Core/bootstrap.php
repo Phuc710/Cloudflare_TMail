@@ -24,3 +24,5 @@ if (!function_exists('asset_url')) {
     }
 }
 
+\KaiMail\Core\Logging\Logger::registerGlobalHandlers();
+

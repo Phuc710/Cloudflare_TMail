@@ -25,6 +25,7 @@ $baseDir = dirname(__DIR__);
 require_once $baseDir . '/includes/Core/App.php';
 
 use KaiMail\Core\App;
+use KaiMail\Core\Logging\Logger;
 use KaiMail\Core\Services\DatabaseCleanupService;
 
 App::boot();
@@ -66,6 +67,7 @@ try {
     echo "===================================================================\n";
     exit(0);
 } catch (Throwable $e) {
+    Logger::exception($e, 'CLI auto_clean_db failed', [], Logger::LEVEL_CRITICAL);
     echo "\n[CRITICAL ERROR] Auto-clean database failed: " . $e->getMessage() . "\n";
     if (defined('IS_PRODUCTION') && !IS_PRODUCTION) {
         echo $e->getTraceAsString() . "\n";

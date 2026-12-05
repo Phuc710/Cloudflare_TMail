@@ -229,7 +229,7 @@ body.user-page-body {
     width: 100%;
     max-width: 860px;
     margin: 0 auto;
-    padding: clamp(24px, 3.6vw, 44px) 20px 60px;
+    padding: 16px 20px 48px;
     transition: max-width 0.35s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -1641,11 +1641,10 @@ body.swal2-toast-shown .swal2-container.swal2-top-right,
    ========================================================================== */
 .user-page-footer {
     width: 100%;
-    background: rgba(255, 255, 255, 0.96);
-    border-top: 1px solid rgba(226, 232, 240, 0.85);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    padding: 16px clamp(16px, 3.2vw, 48px);
+    background: linear-gradient(90deg, #0f172a 0%, #1e3a8a 48%, #2563eb 100%);
+    border-top: 1px solid rgba(59, 130, 246, 0.35);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    padding: 18px clamp(16px, 3.2vw, 48px);
     margin-top: auto;
 }
 
@@ -1658,7 +1657,7 @@ body.swal2-toast-shown .swal2-container.swal2-top-right,
     gap: 16px;
     flex-wrap: wrap;
     font-size: 13px;
-    color: #64748b;
+    color: rgba(255, 255, 255, 0.78);
 }
 
 .footer-left {
@@ -1669,18 +1668,18 @@ body.swal2-toast-shown .swal2-container.swal2-top-right,
 }
 
 .footer-brand-title {
-    font-weight: 700;
-    color: #0f172a;
+    font-weight: 800;
+    color: #ffffff;
     letter-spacing: -0.01em;
 }
 
 .footer-sep {
-    color: #cbd5e1;
+    color: rgba(255, 255, 255, 0.4);
     font-size: 11px;
 }
 
 .footer-desc {
-    color: #64748b;
+    color: rgba(255, 255, 255, 0.78);
     font-size: 12.5px;
 }
 
@@ -1693,7 +1692,7 @@ body.swal2-toast-shown .swal2-container.swal2-top-right,
 
 .footer-eco-label {
     font-weight: 600;
-    color: #475569;
+    color: rgba(255, 255, 255, 0.75);
     font-size: 12.5px;
 }
 
@@ -1706,26 +1705,35 @@ body.swal2-toast-shown .swal2-container.swal2-top-right,
     font-weight: 600;
     font-size: 12.5px;
     text-decoration: none;
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.2);
     transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+.footer-link:hover {
+    background: rgba(255, 255, 255, 0.22);
+    border-color: rgba(255, 255, 255, 0.4);
+    transform: translateY(-1px);
+}
+
 .footer-link-kai {
-    color: #2563eb;
-    background: rgba(37, 99, 235, 0.07);
-    border: 1px solid rgba(37, 99, 235, 0.2);
+    color: #fef3c7;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(253, 224, 71, 0.35);
 }
 
 .footer-link-kai svg {
-    color: #2563eb;
+    color: #fde047;
     transition: transform 0.2s ease;
 }
 
 .footer-link-kai:hover {
-    color: #1d4ed8;
-    background: rgba(37, 99, 235, 0.14);
-    border-color: rgba(37, 99, 235, 0.35);
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.22);
+    border-color: rgba(253, 224, 71, 0.65);
     transform: translateY(-1px);
-    box-shadow: 0 2px 5px rgba(37, 99, 235, 0.12);
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.25);
 }
 
 .footer-link-kai:hover svg {
@@ -1733,22 +1741,22 @@ body.swal2-toast-shown .swal2-container.swal2-top-right,
 }
 
 .footer-link-tg {
-    color: #0284c7;
-    background: rgba(2, 132, 199, 0.08);
-    border: 1px solid rgba(2, 132, 199, 0.22);
+    color: #e0f2fe;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(186, 230, 253, 0.35);
 }
 
 .footer-link-tg svg {
-    color: #0088cc;
+    color: #7dd3fc;
     transition: transform 0.2s ease;
 }
 
 .footer-link-tg:hover {
-    color: #0369a1;
-    background: rgba(2, 132, 199, 0.16);
-    border-color: rgba(2, 132, 199, 0.38);
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.22);
+    border-color: rgba(186, 230, 253, 0.65);
     transform: translateY(-1px);
-    box-shadow: 0 2px 5px rgba(2, 132, 199, 0.14);
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.25);
 }
 
 .footer-link-tg:hover svg {
@@ -2622,5 +2630,743 @@ body.swal2-toast-shown .swal2-container.swal2-top-right,
         justify-content: center;
     }
 }
+
+/* =========================================================
+   SEO Hero, Feature Grid, FAQ & Footer Nav
+   ========================================================= */
+.seo-hero {
+    text-align: center;
+    margin: 4px auto 18px;
+    max-width: 720px;
+    padding: 0 8px;
+}
+
+.seo-hero-title {
+    margin: 0 0 8px;
+    font-size: clamp(1.35rem, 2.5vw, 1.85rem);
+    font-weight: 800;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+    color: var(--km-text-main);
+}
+
+.seo-hero-sub {
+    margin: 0;
+    font-size: 0.94rem;
+    line-height: 1.55;
+    color: var(--km-text-muted);
+}
+
+.seo-content-section {
+    margin-top: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.seo-card {
+    background: var(--km-bg-card);
+    border: 1px solid var(--km-border);
+    border-radius: 16px;
+    padding: 20px 22px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+}
+
+.seo-section-title {
+    margin: 0 0 14px;
+    font-size: 1.08rem;
+    font-weight: 700;
+    color: var(--km-text-main);
+    letter-spacing: -0.01em;
+}
+
+.seo-feature-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.seo-feature-card {
+    background: #f8fafc;
+    border: 1px solid var(--km-border);
+    border-radius: 12px;
+    padding: 14px 16px;
+}
+
+.seo-feature-card h3 {
+    margin: 0 0 6px;
+    font-size: 0.94rem;
+    font-weight: 700;
+    color: var(--km-text-main);
+}
+
+.seo-feature-card p {
+    margin: 0;
+    font-size: 0.85rem;
+    line-height: 1.55;
+    color: var(--km-text-muted);
+}
+
+.seo-faq-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.seo-faq-item {
+    border: 1px solid var(--km-border);
+    border-radius: 10px;
+    background: #f8fafc;
+    padding: 12px 14px;
+}
+
+.seo-faq-item summary {
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: var(--km-text-main);
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.seo-faq-item summary::-webkit-details-marker {
+    display: none;
+}
+
+.seo-faq-item summary::after {
+    content: "+";
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--km-text-muted);
+    flex-shrink: 0;
+}
+
+.seo-faq-item[open] summary::after {
+    content: "−";
+}
+
+.seo-faq-item p {
+    margin: 8px 0 0;
+    font-size: 0.86rem;
+    line-height: 1.6;
+    color: var(--km-text-muted);
+}
+
+.seo-faq-item a {
+    color: var(--km-accent);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.seo-faq-item a:hover {
+    text-decoration: underline;
+}
+
+.footer-nav-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+}
+
+.footer-nav-links .footer-link,
+.footer-nav-links .footer-link:visited {
+    color: #475569;
+    background: transparent;
+    border: 1px solid transparent;
+}
+
+.footer-nav-links .footer-link:hover {
+    color: #0f172a;
+    background: #f1f5f9;
+    border-color: #e2e8f0;
+}
+
+@media (max-width: 768px) {
+    .seo-feature-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .seo-card {
+        padding: 16px;
+    }
+}
+
+/* =========================================================
+   Sponsored Ads System (Sidebars, Native Card, Image/GIF)
+   ========================================================= */
+.user-stage-grid {
+    display: block;
+    width: 100%;
+    flex: 1 0 auto;
+    position: relative;
+}
+
+.user-stage-grid.is-docs {
+    display: none;
+}
+
+.ad-sidebar-col,
+.kaimail-ad-slot.ad-sidebar-col {
+    position: fixed;
+    top: 80px;
+    width: 240px;
+    max-width: 240px;
+    max-height: calc(100vh - 96px);
+    z-index: 40;
+}
+
+.ad-sidebar-left {
+    left: max(20px, calc(50% - 670px));
+}
+
+.ad-sidebar-right {
+    right: max(20px, calc(50% - 670px));
+}
+
+.kaimail-ad-slot {
+    width: 100%;
+}
+
+.kaimail-ad-slot.ad-sidebar-col {
+    width: 240px;
+}
+
+.kaimail-ad-slot.hidden {
+    display: none !important;
+}
+
+.ad-mail-top,
+.ad-mail-after-action {
+    margin: 0 0 16px;
+}
+
+.ad-mail-empty {
+    margin-top: 16px;
+}
+
+.ad-twofa-bottom,
+.ad-qr-bottom {
+    margin-top: 18px;
+}
+
+#docsModeContent {
+    flex: 1 0 auto;
+    width: 100%;
+}
+
+.footer-ad-wrap {
+    width: 100%;
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 0 20px;
+}
+
+.ad-footer-banner:not(.hidden) {
+    margin-bottom: 16px;
+}
+
+.kaimail-ad-box {
+    position: relative;
+    background: var(--km-bg-card);
+    border: 1px solid var(--km-border);
+    border-radius: 14px;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    overflow: hidden;
+    transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+.kaimail-ad-box:hover {
+    border-color: #cbd5e1;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.07);
+}
+
+/* Pure Image / GIF Mode */
+.kaimail-ad-image-only {
+    padding: 0;
+    line-height: 0;
+}
+
+.kaimail-ad-image-link {
+    display: block;
+    width: 100%;
+    text-decoration: none;
+}
+
+.kaimail-ad-image-link img {
+    width: 100%;
+    height: auto;
+    max-height: 220px;
+    object-fit: cover;
+    display: block;
+}
+
+.ad-sidebar-col .kaimail-ad-box,
+.ad-sidebar-col .kaimail-ad-image-link,
+.kaimail-ad-image-only.is-sidebar .kaimail-ad-image-link img {
+    width: 100%;
+    height: auto;
+    max-height: calc(100vh - 108px);
+    object-fit: contain;
+    border-radius: 14px;
+    display: block;
+}
+
+.kaimail-ad-image-only .kaimail-ad-badge {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    z-index: 2;
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(4px);
+}
+
+.kaimail-ad-image-only .kaimail-ad-close {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    z-index: 2;
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(4px);
+}
+
+/* Card Mode (Image/GIF + Text + CTA, or Text-only) */
+.kaimail-ad-card {
+    padding: 12px 14px 14px;
+}
+
+.kaimail-ad-top-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+}
+
+.kaimail-ad-badge {
+    display: inline-flex;
+    align-items: center;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--km-text-muted);
+    background: #f1f5f9;
+    border: 1px solid #e2e8f0;
+    border-radius: 999px;
+    padding: 2px 8px;
+    line-height: 1.4;
+}
+
+.kaimail-ad-close {
+    width: 24px;
+    height: 24px;
+    border-radius: 999px;
+    border: 1px solid #e2e8f0;
+    background: #ffffff;
+    color: var(--km-text-muted);
+    font-size: 15px;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease;
+}
+
+.kaimail-ad-close:hover {
+    background: #f1f5f9;
+    color: var(--km-text-main);
+}
+
+.kaimail-ad-body {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.kaimail-ad-card.is-sidebar .kaimail-ad-body {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+}
+
+.kaimail-ad-media {
+    flex: 0 0 180px;
+    border-radius: 10px;
+    overflow: hidden;
+    background: #f8fafc;
+    border: 1px solid #f1f5f9;
+}
+
+.kaimail-ad-card.is-sidebar .kaimail-ad-media {
+    flex: none;
+    width: 100%;
+}
+
+.kaimail-ad-media img {
+    width: 100%;
+    height: 105px;
+    object-fit: cover;
+    display: block;
+}
+
+.kaimail-ad-card.is-sidebar .kaimail-ad-media img {
+    height: 140px;
+}
+
+.kaimail-ad-copy {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.kaimail-ad-title {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--km-text-main);
+    line-height: 1.35;
+    margin-bottom: 4px;
+}
+
+.kaimail-ad-desc {
+    font-size: 0.87rem;
+    color: var(--km-text-muted);
+    line-height: 1.5;
+    margin-bottom: 10px;
+}
+
+.kaimail-ad-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border-radius: 10px;
+    background: var(--km-accent);
+    color: #ffffff;
+    font-size: 0.84rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background 0.15s ease, transform 0.15s ease;
+}
+
+.kaimail-ad-cta:hover {
+    background: var(--km-accent-hover);
+    transform: translateY(-1px);
+}
+
+.kaimail-ad-card.is-sidebar .kaimail-ad-cta {
+    width: 100%;
+    justify-content: center;
+}
+
+.ad-bottom-banner {
+    margin-top: 20px;
+}
+
+/* All 3 Image Banners (Left, Right, Bottom): Glass Rim + Hover Lift + Mirror Sheen */
+.kaimail-ad-image-only {
+    position: relative;
+    overflow: hidden;
+    padding: 0;
+    background: transparent;
+    border: 1px solid rgba(255, 255, 255, 0.55);
+    border-radius: 14px;
+    box-shadow:
+        0 8px 24px -6px rgba(15, 23, 42, 0.14),
+        inset 0 1px 0 rgba(255, 255, 255, 0.5);
+    transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+}
+
+.kaimail-ad-image-only::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5);
+    pointer-events: none;
+    z-index: 2;
+}
+
+.kaimail-ad-image-only::after {
+    content: "";
+    position: absolute;
+    top: -15%;
+    left: 0;
+    width: 34%;
+    height: 130%;
+    background: linear-gradient(
+        90deg,
+        rgba(255, 255, 255, 0) 0%,
+        rgba(255, 255, 255, 0.2) 25%,
+        rgba(255, 255, 255, 0.78) 48%,
+        rgba(255, 255, 255, 0.88) 52%,
+        rgba(255, 255, 255, 0.2) 75%,
+        rgba(255, 255, 255, 0) 100%
+    );
+    transform: translateX(-340%) skewX(-22deg);
+    animation: kaimailBannerMirrorSweep 4.5s ease-in-out infinite;
+    will-change: transform;
+    pointer-events: none;
+    z-index: 3;
+}
+
+.ad-sidebar-right .kaimail-ad-image-only::after {
+    animation-delay: 1.2s;
+}
+
+.ad-bottom-banner .kaimail-ad-image-only::after {
+    animation-delay: 0.6s;
+}
+
+.kaimail-ad-image-only:hover {
+    transform: translateY(-3px);
+    border-color: rgba(255, 255, 255, 0.8);
+    box-shadow:
+        0 14px 28px -8px rgba(15, 23, 42, 0.22),
+        inset 0 1px 0 rgba(255, 255, 255, 0.65);
+}
+
+.kaimail-ad-image-only:hover::before {
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65);
+}
+
+.kaimail-ad-image-only .kaimail-ad-image-link {
+    position: relative;
+    z-index: 1;
+    border-radius: 14px;
+    overflow: hidden;
+    display: block;
+}
+
+.kaimail-ad-image-only.is-horizontal .kaimail-ad-image-link img {
+    width: 100%;
+    height: auto;
+    max-height: none;
+    object-fit: contain;
+    border-radius: 14px;
+    display: block;
+}
+
+@media (max-width: 1460px) {
+    .ad-sidebar-col,
+    .kaimail-ad-slot.ad-sidebar-col {
+        width: 195px;
+        max-width: 195px;
+    }
+
+    .ad-sidebar-left {
+        left: 16px;
+    }
+
+    .ad-sidebar-right {
+        right: 16px;
+    }
+}
+
+@media (max-width: 1279px) {
+    .ad-sidebar-col {
+        display: none !important;
+    }
+}
+
+@media (max-width: 640px) {
+    .kaimail-ad-body {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+    }
+
+    .kaimail-ad-media {
+        flex: none;
+        width: 100%;
+    }
+
+    .kaimail-ad-media img {
+        height: 140px;
+    }
+
+    .kaimail-ad-cta {
+        width: 100%;
+        justify-content: center;
+    }
+}
+
+/* Header Marquee Ticker — Rich Promo Bar + Mirror Sheen */
+.kaimail-marquee-wrap {
+    width: 100%;
+    max-width: 860px;
+    margin: 12px auto 0;
+    padding: 0 20px;
+}
+
+.kaimail-marquee-wrap.hidden {
+    display: none !important;
+}
+
+.kaimail-marquee-bar {
+    position: relative;
+    display: flex;
+    align-items: center;
+    height: 44px;
+    padding: 0 16px;
+    border-radius: 12px;
+    overflow: hidden;
+    background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.05) 49%, rgba(255, 255, 255, 0) 50%),
+        linear-gradient(90deg, #0f172a 0%, #1e3a8a 48%, #2563eb 100%);
+    border: 1px solid rgba(96, 165, 250, 0.45);
+    box-shadow:
+        0 6px 20px -6px rgba(15, 23, 42, 0.28),
+        inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+
+/* Subtle sparkling dots */
+.kaimail-marquee-bar::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image:
+        radial-gradient(circle, rgba(253, 224, 71, 0.55) 1.5px, transparent 1.5px),
+        radial-gradient(circle, rgba(255, 255, 255, 0.45) 1px, transparent 1px);
+    background-size: 90px 44px, 130px 44px;
+    background-position: 12px 10px, 55px 28px;
+    pointer-events: none;
+    z-index: 0;
+}
+
+/* Mirror sheen light sweep */
+.kaimail-marquee-bar::after {
+    content: "";
+    position: absolute;
+    top: -15%;
+    left: 0;
+    width: 26%;
+    height: 130%;
+    background: linear-gradient(
+        90deg,
+        transparent 0%,
+        rgba(255, 255, 255, 0.36) 50%,
+        transparent 100%
+    );
+    transform: translateX(-140%) skewX(-22deg);
+    animation: kaimailMirrorSweep 5s ease-in-out infinite;
+    pointer-events: none;
+    z-index: 2;
+}
+
+.kaimail-marquee-viewport {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    position: relative;
+    z-index: 1;
+}
+
+.kaimail-marquee-track {
+    display: inline-flex;
+    align-items: center;
+    gap: 32px;
+    white-space: nowrap;
+    will-change: transform;
+    animation: kaimailMarquee 24s linear infinite;
+}
+
+.kaimail-marquee-bar:hover .kaimail-marquee-track {
+    animation-play-state: paused;
+}
+
+.kaimail-marquee-item {
+    font-size: 13.5px;
+    font-weight: 500;
+    color: #ffffff;
+    text-shadow: 0 1px 2px rgba(15, 23, 42, 0.25);
+}
+
+.kaimail-marquee-item strong {
+    color: #fde047;
+    font-weight: 700;
+}
+
+.kaimail-marquee-link {
+    color: #ffffff;
+    text-decoration: none;
+}
+
+.kaimail-marquee-link:hover {
+    text-decoration: underline;
+}
+
+.kaimail-marquee-inline-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 12px;
+    margin: 0 4px;
+    border-radius: 999px;
+    background: linear-gradient(180deg, #fffbeb 0%, #fef3c7 100%);
+    border: 1px solid rgba(255, 255, 255, 0.85);
+    color: #0f172a;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    text-decoration: none;
+    text-shadow: none;
+    box-shadow:
+        0 2px 6px rgba(15, 23, 42, 0.22),
+        inset 0 1px 0 #ffffff;
+    transition: transform 0.15s ease, filter 0.15s ease;
+}
+
+.kaimail-marquee-inline-link strong {
+    color: #0f172a;
+    font-weight: 800;
+}
+
+.kaimail-marquee-inline-link:hover {
+    transform: translateY(-1px);
+    filter: brightness(1.04);
+}
+
+.kaimail-marquee-sep {
+    color: rgba(255, 255, 255, 0.45);
+    font-weight: 700;
+}
+
+@keyframes kaimailMarquee {
+    0% {
+        transform: translateX(0);
+    }
+    100% {
+        transform: translateX(-50%);
+    }
+}
+
+@keyframes kaimailMirrorSweep {
+    0% {
+        transform: translateX(-140%) skewX(-22deg);
+    }
+    55%, 100% {
+        transform: translateX(560%) skewX(-22deg);
+    }
+}
+
+@keyframes kaimailBannerMirrorSweep {
+    0% {
+        transform: translateX(-340%) skewX(-22deg);
+    }
+    58%, 100% {
+        transform: translateX(560%) skewX(-22deg);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .kaimail-ad-image-only::after,
+    .kaimail-marquee-bar::after {
+        animation: none !important;
+    }
+}
+
+
+
 
 

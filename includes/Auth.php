@@ -19,6 +19,10 @@ class Auth
      */
     private static function isHttps(): bool
     {
+        if (function_exists('isHttpsRequest')) {
+            return isHttpsRequest();
+        }
+
         $https = strtolower((string) ($_SERVER['HTTPS'] ?? ''));
         if ($https !== '' && $https !== 'off') {
             return true;
@@ -159,7 +163,7 @@ class Auth
             if (isAjax()) {
                 jsonResponse(['error' => 'Unauthorized'], 401);
             } else {
-                header('Location: ' . BASE_URL . '/adminkaishop/login');
+                header('Location: ' . BASE_URL . '/admin/login');
                 exit;
             }
         }

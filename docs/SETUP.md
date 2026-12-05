@@ -35,7 +35,7 @@ DB_PASS=your_db_password
 BASE_URL=https://kaishop.id.vn
 
 # --- KHÓA BẢO MẬT HỆ THỐNG ---
-# Khóa đăng nhập Admin (/adminkaishop)
+# Khóa đăng nhập Admin (/admin)
 ADMIN_ACCESS_KEY=TaoChuoiNgauNhienDaiItNhat32KyTu
 
 # Cặp khóa cho Bot & Client gọi API qua HMAC
@@ -190,4 +190,4 @@ Hệ thống đã đạt tiêu chuẩn triển khai Production.
 | **Worker không đẩy thư về được** | Sai `WEBHOOK_SECRET` hoặc sai URL backend. | Kiểm tra biến `WEBHOOK_SECRET` trong Worker Settings và đối chiếu với file `.env`. Xem log tại `storage/logs/webhook.log`. |
 | **HTTP 401 Unauthorized khi gọi API** | Sai lệch thời gian hệ thống hoặc sai chữ ký HMAC. | Đảm bảo máy client đồng bộ giờ qua NTP (`abs(time() - ts) <= 300s`). Kiểm tra lại thuật toán ký chữ ký. |
 | **HTTP 403 Forbidden khi xem thư** | Tham số `email` không trùng với người nhận trong DB. | Đây là tính năng bảo mật chống đọc trộm IDOR của hệ thống. Client phải truyền kèm `email` chính xác của hộp thư. |
-| **Không đăng nhập được Admin** | Chưa nhập đúng `ADMIN_ACCESS_KEY`. | Đăng nhập tại `/adminkaishop/login.php` bằng mật khẩu là chuỗi `ADMIN_ACCESS_KEY` trong `.env`. |
+| **Không đăng nhập được Admin** | Chưa nhập đúng `ADMIN_ACCESS_KEY`. | Đăng nhập tại `/admin/login.php` bằng mật khẩu là chuỗi `ADMIN_ACCESS_KEY` trong `.env`. |

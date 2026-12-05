@@ -13,12 +13,12 @@ if (php_sapi_name() !== 'cli') {
     header('Content-Type: text/plain; charset=utf-8');
 }
 
+use KaiMail\Core\Logging\Logger;
 use KaiMail\Core\Services\CustomDomainService;
 
 $baseDir = dirname(__DIR__);
-require_once $baseDir . '/config/database.php';
-require_once $baseDir . '/includes/Core/Http/ApiException.php';
-require_once $baseDir . '/includes/Core/Services/CustomDomainService.php';
+require_once $baseDir . '/includes/Core/App.php';
+\KaiMail\Core\App::boot();
 
 echo "========================================================\n";
 echo " KaiMail - Custom Domains Live Health Checker\n";
@@ -26,9 +26,10 @@ echo " Time: " . date('Y-m-d H:i:s') . "\n";
 echo "========================================================\n\n";
 
 try {
-    $db = getDB();
+    $db = \KaiMail\Core\App::getDb();
     $service = new CustomDomainService($db);
 } catch (Throwable $e) {
+    Logger::exception($e, 'CLI check_domains_health initialization failed', [], Logger::LEVEL_CRITICAL);
     echo "[CRITICAL] Database or service initialization failed: " . $e->getMessage() . "\n";
     exit(1);
 }

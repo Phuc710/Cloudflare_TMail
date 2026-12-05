@@ -6,6 +6,7 @@ namespace KaiMail\Core\Auth;
 use KaiMail\Core\App;
 use KaiMail\Core\Http\ApiException;
 use KaiMail\Core\Http\Request;
+use KaiMail\Core\Logging\Logger;
 use KaiMail\Core\Security\RateLimiter;
 use KaiMail\Core\Security\ReplayGuard;
 use KaiMail\Core\Services\TokenService;
@@ -89,7 +90,7 @@ final class Authenticator
                     );
                 }
             } catch (\Throwable $e) {
-                // Ignore DB error
+                Logger::exception($e, 'Webhook custom domain lookup failed', [], Logger::LEVEL_WARNING);
             }
         }
 
@@ -217,7 +218,7 @@ final class Authenticator
         } catch (ApiException $ae) {
             throw $ae;
         } catch (\Throwable $e) {
-            // DB fallback or table error
+            Logger::exception($e, 'API token lookup fallback failed', ['key_prefix' => substr($apiKey, 0, 8)], Logger::LEVEL_WARNING);
         }
 
         if ($customToken === null) {
@@ -266,8 +267,8 @@ final class Authenticator
             try {
                 $tokenService = App::getService(TokenService::class);
                 $tokenService->recordUsage((int) $customToken['id']);
-            } catch (\Throwable) {
-                // Ignore stats increment error
+            } catch (\Throwable $e) {
+                Logger::exception($e, 'API token usage recording failed', ['token_id' => (int) $customToken['id']], Logger::LEVEL_WARNING);
             }
             return $customToken;
         }
@@ -278,6 +279,10 @@ final class Authenticator
     private static function verifyWebUiToken(Request $request, string $token): bool
     {
         if (!$request->isSameOrigin(BASE_URL)) {
+            Logger::warning('Web UI token rejected: origin mismatch', [
+                'origin' => $request->getHeader('Origin'),
+                'referer' => $request->getHeader('Referer'),
+            ]);
             return false;
         }
 
@@ -285,10 +290,15 @@ final class Authenticator
 
         $sessionToken = trim((string) ($_SESSION['kaimail_web_ui_token'] ?? ''));
         if ($sessionToken === '') {
+            Logger::debug('Web UI token rejected: session token missing or expired');
             return false;
         }
 
-        return hash_equals($sessionToken, $token);
+        $matched = hash_equals($sessionToken, $token);
+        if (!$matched) {
+            Logger::warning('Web UI token rejected: token mismatch');
+        }
+        return $matched;
     }
 
     private static function startSessionForFallback(Request $request): void

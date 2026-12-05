@@ -125,7 +125,7 @@ Toàn bộ logic nghiệp vụ cốt lõi được đóng gói hướng dịch v
 
 ```text
 c:/xampp/htdocs/tmail/
-├── adminkaishop/                # Giao diện trang quản trị Admin độc lập
+├── admin/                       # Giao diện trang quản trị Admin độc lập
 │   └── index.php                # Entrypoint dashboard quản trị
 ├── api/                         # Thin Dispatchers (1 dòng gọi Kernel)
 │   ├── admin/                   # Dispatcher riêng cho các tác vụ quản trị

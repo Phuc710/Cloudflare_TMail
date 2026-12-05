@@ -6,6 +6,7 @@ namespace KaiMail\Core\Services;
 use PDO;
 use PDOException;
 use KaiMail\Core\Http\ApiException;
+use KaiMail\Core\Logging\Logger;
 
 /**
  * Fast Email Checker engine with sub-millisecond FULLTEXT scanning and robust LIKE fallback.
@@ -94,7 +95,7 @@ final class CheckerService
         } catch (PDOException $pdoEx) {
             // Fallback to LIKE if FULLTEXT index is absent
             if (str_contains($pdoEx->getMessage(), 'FULLTEXT') || str_contains($pdoEx->getMessage(), 'MATCH')) {
-                error_log("CheckerService FTS fallback to LIKE: " . $pdoEx->getMessage());
+                Logger::warning('CheckerService FTS fallback to LIKE', ['error' => $pdoEx->getMessage()]);
                 $results = $this->searchWithLike($keyword, $days, $limit, $domainRow ? (int) $domainRow['id'] : null);
             } else {
                 throw $pdoEx;

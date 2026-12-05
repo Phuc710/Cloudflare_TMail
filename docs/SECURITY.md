@@ -12,7 +12,7 @@ Theo [Role.php](../includes/Core/Auth/Role.php):
 
 | Vai trò | Định danh | Đối tượng áp dụng |
 |---|---|---|
-| `Role::ADMIN` | `admin` | Người quản trị hệ thống đăng nhập qua `/adminkaishop` hoặc gửi header `X-ADMIN-ACCESS-KEY`. |
+| `Role::ADMIN` | `admin` | Người quản trị hệ thống đăng nhập qua `/admin` hoặc gửi header `X-ADMIN-ACCESS-KEY`. |
 | `Role::API_USER` | `api_user` | Các ứng dụng Bot, Third-party client gửi yêu cầu xác thực bằng chữ ký số HMAC-SHA256. |
 | `Role::PUBLIC_USER` | `public_user` | Khách dùng giao diện web tạo email tạm và đọc hộp thư của chính họ. |
 | `Role::WEBHOOK` | `webhook` | Dịch vụ tiếp nhận mail từ Cloudflare Worker gửi kèm header `X-Webhook-Secret`. |
@@ -66,7 +66,7 @@ Client bắt buộc phải cung cấp đúng địa chỉ email của người n
 Mỗi request khi đi vào hệ thống được [Authenticator.php](../includes/Core/Auth/Authenticator.php) phân giải danh tính theo 4 bậc ưu tiên:
 
 1. **Bậc 1 — Admin Session / Access Key**:
-   - Kiểm tra cookie session của trang `/adminkaishop` hoặc header `X-ADMIN-ACCESS-KEY`.
+   - Kiểm tra cookie session của trang `/admin` hoặc header `X-ADMIN-ACCESS-KEY`.
    - Nếu hợp lệ, gán quyền `Role::ADMIN`.
 2. **Bậc 2 — Webhook Secret**:
    - Kiểm tra header `X-Webhook-Secret` so khớp với hằng số `WEBHOOK_SECRET`.

@@ -46,19 +46,28 @@ Options -Indexes
     </FilesMatch>
 </IfModule>
 
+# SEO files
+RewriteRule ^robots\.txt$ robots.php [L]
+RewriteRule ^sitemap\.xml$ sitemap.php [L]
+
+# Safe ad click redirect
+RewriteRule ^go/ad/([0-9]+)/?$ go.php?id=$1 [L,QSA]
+
 # Public docs & tools routes
+RewriteRule ^2fa/?$ index.php [L]
 RewriteRule ^docs/?$ index.php [L]
 RewriteRule ^user_docs/?$ index.php [L]
 RewriteRule ^qr/?$ index.php [L]
 
 # Admin routes - Clean URLs
-RewriteRule ^adminkaishop/login/?$ adminkaishop/login.php [L]
-RewriteRule ^adminkaishop/emails/?$ adminkaishop/index.php [L]
-RewriteRule ^adminkaishop/domains/?$ adminkaishop/domains.php [L]
-RewriteRule ^adminkaishop/managerdomain/?$ adminkaishop/domains.php [L]
-RewriteRule ^adminkaishop/tokens/?$ adminkaishop/tokens.php [L]
-RewriteRule ^adminkaishop/docs-domain/?$ adminkaishop/docs-domain.php [L]
-RewriteRule ^adminkaishop/docs-api/?$ adminkaishop/docs-api.php [L]
+RewriteRule ^admin/login/?$ admin/login.php [L]
+RewriteRule ^admin/emails/?$ admin/index.php [L]
+RewriteRule ^admin/domains/?$ admin/domains.php [L]
+RewriteRule ^admin/managerdomain/?$ admin/domains.php [L]
+RewriteRule ^admin/tokens/?$ admin/tokens.php [L]
+RewriteRule ^admin/docs-domain/?$ admin/docs-domain.php [L]
+RewriteRule ^admin/docs-api/?$ admin/docs-api.php [L]
+RewriteRule ^admin/ads/?$ admin/ads.php [L]
 
 # API routes - Clean RESTful URLs
 # Route all /api/* requests to api/index.php

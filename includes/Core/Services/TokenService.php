@@ -5,6 +5,7 @@ namespace KaiMail\Core\Services;
 
 use PDO;
 use KaiMail\Core\Http\ApiException;
+use KaiMail\Core\Logging\Logger;
 
 /**
  * Multi-tenant API Token Service.
@@ -40,7 +41,7 @@ final class TokenService
         try {
             $this->db->exec($sql);
         } catch (\Throwable $e) {
-            error_log('TokenService ensureTable error: ' . $e->getMessage());
+            Logger::exception($e, 'TokenService::ensureTable error');
         }
     }
 
@@ -291,7 +292,7 @@ final class TokenService
             );
             $stmt->execute([$id]);
         } catch (\Throwable $e) {
-            error_log('TokenService::recordUsage failed: ' . $e->getMessage());
+            Logger::exception($e, 'TokenService::recordUsage failed', ['token_id' => $id], Logger::LEVEL_WARNING);
         }
     }
 }

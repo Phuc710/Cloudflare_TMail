@@ -136,5 +136,53 @@
                         <div class="empty-state-desc">Đang tự động kiểm tra và nhận thư mới auto</div>
                     </div>
                 </section>
+
+                <?php $adPlacement = 'bottom_banner'; $adExtraClass = 'ad-bottom-banner'; require __DIR__ . '/components/ad_slot.php'; ?>
+
+                <section class="seo-content-section" aria-label="Thông tin dịch vụ Free Temp Mail">
+                    <div class="seo-card">
+                        <h2 class="seo-section-title">Tại sao nên dùng Free Temp Mail tại KaiMail?</h2>
+                        <div class="seo-feature-grid">
+                            <article class="seo-feature-card">
+                                <h3>Nhận OTP Tức Thì</h3>
+                                <p>Hộp thư tạm thời đồng bộ thời gian thực qua Cloudflare Email Routing &amp; Long Polling, nhận mã xác minh chỉ trong vài giây.</p>
+                            </article>
+                            <article class="seo-feature-card">
+                                <h3>Ẩn Danh &amp; Chống Spam</h3>
+                                <p>Sử dụng email ảo dùng một lần khi đăng ký dịch vụ, nhận tài liệu hoặc test luồng đăng ký mà không làm lộ hộp thư cá nhân.</p>
+                            </article>
+                            <article class="seo-feature-card">
+                                <h3>Tên Miền Riêng &amp; API</h3>
+                                <p>Hỗ trợ tùy chỉnh tên email, gắn tên miền riêng miễn phí qua Cloudflare và tích hợp REST API nhanh chóng cho automation.</p>
+                            </article>
+                        </div>
+                    </div>
+
+                    <div class="seo-card">
+                        <h2 class="seo-section-title">Câu hỏi thường gặp về Email Tạm Thời (FAQ)</h2>
+                        <div class="seo-faq-list">
+                            <details class="seo-faq-item">
+                                <summary>Free Temp Mail tại KaiMail là gì?</summary>
+                                <p>Free Temp Mail của KaiMail là dịch vụ email tạm thời miễn phí giúp bạn tạo nhanh địa chỉ mail ảo dùng một lần để nhận mã OTP, link kích hoạt tài khoản mà không cần dùng email cá nhân.</p>
+                            </details>
+                            <details class="seo-faq-item">
+                                <summary>Nhận mã OTP trên KaiMail mất bao lâu?</summary>
+                                <p>Hộp thư KaiMail sử dụng công nghệ nhận thư thời gian thực (Long Polling &amp; Cloudflare Email Routing) nên email chứa mã OTP thường hiển thị chỉ sau vài giây.</p>
+                            </details>
+                            <details class="seo-faq-item">
+                                <summary>Tôi có thể tùy chỉnh tên email hoặc thêm tên miền riêng không?</summary>
+                                <p>Có. Bạn có thể bấm nút Tùy chỉnh để chọn tiền tố và domain theo ý muốn, hoặc dùng tính năng Thêm Domain để kết nối tên miền riêng qua Cloudflare Email Routing hoàn toàn miễn phí.</p>
+                            </details>
+                            <details class="seo-faq-item">
+                                <summary>Dùng email tạm thời tại KaiMail có cần đăng ký tài khoản không?</summary>
+                                <p>Không cần đăng ký hay cung cấp thông tin cá nhân. Bạn chỉ cần mở trang chủ KaiMail, bấm Tạo mới hoặc Get Mail là có thể sử dụng ngay lập tức.</p>
+                            </details>
+                            <details class="seo-faq-item">
+                                <summary>KaiMail có hỗ trợ API cho lập trình viên và automation không?</summary>
+                                <p>Có. KaiMail cung cấp đầy đủ REST API và tài liệu tích hợp tại mục <a href="<?= htmlspecialchars($siteUrl . '/docs', ENT_QUOTES, 'UTF-8') ?>">Docs API</a> để phục vụ kiểm thử QA, bot automation và hệ thống bên ngoài.</p>
+                            </details>
+                        </div>
+                    </div>
+                </section>
             </div>
-
+

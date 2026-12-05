@@ -90,7 +90,8 @@
                             <span>Liên hệ Admin nhận API Token</span>
                         </a>
                     </div>
-                    <h1>Tài Liệu Tích Hợp KaiMail API</h1>
+                    <?php $docsHeadingTag = (isset($initialMode) && $initialMode === 'docs') ? 'h1' : 'h2'; ?>
+                    <<?= $docsHeadingTag ?>>Tài Liệu Tích Hợp KaiMail API</<?= $docsHeadingTag ?>>
                     <p>
                         Hệ thống API RESTful hiệu năng cao cho phép bạn tự động hóa việc tạo email tạm thời, nhận email xác minh, đọc mã OTP và lắng nghe email mới theo thời gian thực (Realtime Long Polling).
                     </p>
