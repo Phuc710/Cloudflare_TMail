@@ -238,6 +238,13 @@ body.user-page-body {
     max-width: min(95vw, 1140px);
 }
 
+@media (min-width: 1320px) and (max-width: 1699px) {
+    .user-stage-grid:has(.ad-sidebar-col:not(.hidden)) .user-main:has(.message-item.active),
+    .user-stage-grid:has(.ad-sidebar-col:not(.hidden)) .user-main.has-active-mail {
+        max-width: min(1140px, calc(100vw - 424px));
+    }
+}
+
 .compose-shell {
     width: 100%;
     margin-bottom: 20px;
@@ -3147,11 +3154,21 @@ body.swal2-toast-shown .swal2-container.swal2-top-right,
     display: block;
 }
 
-@media (max-width: 1460px) {
+@media (min-width: 1700px) {
+    .user-stage-grid:has(.user-main.has-active-mail, .message-item.active) .ad-sidebar-left {
+        left: max(20px, calc(50% - 835px));
+    }
+
+    .user-stage-grid:has(.user-main.has-active-mail, .message-item.active) .ad-sidebar-right {
+        right: max(20px, calc(50% - 835px));
+    }
+}
+
+@media (max-width: 1699px) {
     .ad-sidebar-col,
     .kaimail-ad-slot.ad-sidebar-col {
-        width: 195px;
-        max-width: 195px;
+        width: 185px;
+        max-width: 185px;
     }
 
     .ad-sidebar-left {
@@ -3163,7 +3180,7 @@ body.swal2-toast-shown .swal2-container.swal2-top-right,
     }
 }
 
-@media (max-width: 1279px) {
+@media (max-width: 1319px) {
     .ad-sidebar-col {
         display: none !important;
     }
