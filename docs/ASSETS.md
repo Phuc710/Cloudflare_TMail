@@ -174,30 +174,9 @@ git push origin main
 
 ### Bước 2: Triển Khai Lên Máy Chủ Hosting
 
-Bạn có hai cách triển khai trên hosting (chọn cách phù hợp):
-
-#### Cách A: Dùng Trực Tiếp Terminal Trên Hosting (Khuyên Dùng khi có SSH/Terminal)
-Nếu Hosting của bạn (cPanel / DirectAdmin) có hỗ trợ tính năng **Terminal** trong bảng điều khiển:
-
-1. Đăng nhập vào Control Panel của Hosting $\rightarrow$ Mở mục **Terminal**.
-2. Chuyển vào thư mục web root:
-   ```bash
-   cd ~/domains/tmail.kaishop.id.vn/public_html
-   ```
-3. Chạy 1 lệnh duy nhất để tự động kéo code và biên dịch:
-   ```bash
-   bash git_deploy.sh
-   ```
-   *(Script sẽ tự động kéo `git pull`, bảo toàn các file mangled xịn từ local, và in log trực tiếp ra màn hình terminal).*
-
----
-
-#### Cách B: Tự Động Triển Khai Bằng Cron Job (Không cần gõ lệnh)
-Nếu bạn không muốn mỗi lần update phải mở terminal gõ lệnh:
-
-1. Vào mục **Cron Jobs** trên trang quản trị Hosting.
-2. Thêm một Cron Job chạy định kỳ mỗi 2 đến 5 phút:
-   ```bash
-   /bin/bash /home/kaishopi/domains/tmail.kaishop.id.vn/public_html/git_deploy.sh
-   ```
-3. Mỗi khi bạn `git push` từ máy tính lên GitHub, máy chủ sẽ tự động `git pull` và cập nhật web. Nhật ký triển khai được lưu lại tại `storage/logs/cron_deploy.log`.
+- **Shared Hosting / DirectAdmin (không SSH hoặc PHP khóa `exec()`)**: dùng **DirectAdmin Git + Deploy Key + DirectAdmin Webhook URL** theo hướng dẫn chi tiết tại [docs/SETUP.md](SETUP.md#7-tự-động-triển-khai-từ-github-private-auto-deploy).
+- **VPS / Server có SSH & PHP `exec()`**: dùng webhook [api/deploy.php](../api/deploy.php) (`DEPLOY_WEBHOOK_SECRET`) hoặc Cron Job chạy:
+  ```bash
+  /bin/bash /home/kaishopi/domains/tmail.kaishop.id.vn/public_html/git_deploy.sh
+  ```
+  Nhật ký triển khai được lưu tại `storage/logs/deploy.log`.
